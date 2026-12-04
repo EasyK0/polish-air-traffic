@@ -1,6 +1,22 @@
 {
-  "generated": "2026-12-03T07:09:44.853Z",
+  "generated": "2026-12-04T14:48:22.371Z",
   "days": [
+    {
+      "date": "2026-12-03",
+      "file": "flights_2026-12-03.csv",
+      "rows": 5878,
+      "source": "opensky",
+      "missing": [],
+      "countries": [
+        "PL",
+        "DE",
+        "CZ",
+        "SK",
+        "BY",
+        "LT",
+        "RU"
+      ]
+    },
     {
       "date": "2026-12-02",
       "file": "flights_2026-12-02.csv",
