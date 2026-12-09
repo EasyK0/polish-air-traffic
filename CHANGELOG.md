@@ -6,6 +6,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 - Europe through its biggest airports: `data/airports_tracked.json` now lists all 15 Polish airports and the 45 biggest airports of 20 other European countries (a hand-picked list, `HUBS` in `lib/airports.mjs`, because OurAirports has no traffic figures; no Russian airports, OpenSky barely sees them). 60 airports use 3,600 of the 4,000 daily OpenSky credits. This replaces the list of Poland's neighbours from 1.2.0; the file is written with one country per line and the tests follow the new rule.
 - The export writes a day summary `data/flights_YYYY-MM-DD.json` (airport → direction → local hour → other airport → number of flights) instead of the raw CSV, which would be about 2 MB a day with the big hubs. Flights with a time outside the day are counted in `outside` and left out. `data/index.json` lists both kinds of day files, `--keep` removes both, and a re-exported old day replaces its CSV. New `lib/aggregate.mjs` with tests.
+- The map shows Europe. The page reads day summaries (`.json`) next to the old CSV days. "All of Europe" is the default view with a fixed frame on the continent; when zoomed out the biggest airports get full badges and the smaller ones are dots in the colour of the scale. Heatmap blobs shrink further when zoomed out. The country picker is sorted by name in the current language, the big airports have short names (e.g. "London Heathrow"). Page title is now "Air Traffic Map: Europe".
 
 ## [1.2.0] - 2026-11-26
 

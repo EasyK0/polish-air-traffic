@@ -2,13 +2,13 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8" />
-<title>Mapa lotów: Polska i sąsiedzi · Polish Air Traffic</title>
+<title>Mapa lotów: Europa · Polish Air Traffic</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <!-- Polityka bezpieczeństwa: skrypty i style tylko z tej strony i cdnjs, dane tylko z tej strony,
      kafelki mapy tylko z Esri. Blokuje wysyłanie czegokolwiek na inne serwery. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<meta name="description" content="Interaktywna mapa ruchu lotniczego na lotniskach Polski i krajów sąsiednich: heatmapa, trasy i rozkład godzinowy." />
+<meta name="description" content="Interaktywna mapa ruchu lotniczego na lotniskach Europy: heatmapa, trasy i rozkład godzinowy." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -207,6 +207,7 @@ button { font: inherit; }
 .ap-icon:hover .ap, .ap-icon:focus-visible .ap { transform: scale(1.12); }
 .ap.sel { box-shadow: 0 0 0 3px var(--text), 0 2px 10px rgba(0,0,0,.35); }
 .ap.empty { padding: 2px; opacity: .75; }
+.ap-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.3); cursor: pointer; }
 .ap-in {
   width: 100%; height: 100%; border-radius: 50%;
   border: 2px solid var(--surface); /* odstęp między pierścieniem a wnętrzem */
@@ -256,7 +257,7 @@ button { font: inherit; }
     </div>
     <div>
       <h1 data-i18n="title">Mapa lotów</h1>
-      <p id="subtitle">Polska i sąsiedzi · czas polski</p>
+      <p id="subtitle">Europa · czas polski</p>
     </div>
     <div class="spacer"></div>
     <button class="icon-btn lang-btn" id="langBtn" data-i18n-aria="langAria" data-i18n-title="langAria" aria-label="Switch to English" title="Switch to English">EN</button>
@@ -360,21 +361,28 @@ button { font: inherit; }
 const TZ = "Europe/Warsaw";
 const DATA_DIR = "data/";
 
-// Lotniska na mapie: Polska i kraje z nią graniczące. Listę krajów i lotnisk podaje
+// Lotniska na mapie: wszystkie polskie i największe w Europie. Listę krajów i lotnisk podaje
 // data/airports_tracked.json (te same lotniska pobiera eksport), a współrzędne i nazwy
 // data/airports_coords.json. AIRPORTS wypełnia buildAirports() po wczytaniu obu plików.
 let AIRPORTS = {};
 let COUNTRY_CODES = ["PL"];
-// Krótkie nazwy zamiast pełnych z bazy OurAirports (tam np. "Leoš Janáček Airport Ostrava").
+// Krótkie nazwy zamiast pełnych z bazy OurAirports (tam np. "Paris (Roissy-en-France, Val-d'Oise)").
 // Lotniska spoza tej listy dostają nazwę miasta.
 const NAMES = {
   EPWA: "Warszawa Chopin", EPMO: "Warszawa Modlin", EPKK: "Kraków Balice", EPGD: "Gdańsk Lech Wałęsa",
   EPWR: "Wrocław Copernicus", EPKT: "Katowice Pyrzowice", EPPO: "Poznań Ławica", EPSC: "Szczecin Goleniów",
   EPRZ: "Rzeszów Jasionka", EPLL: "Łódź Lublinek", EPLB: "Lublin", EPBY: "Bydgoszcz",
   EPSY: "Olsztyn-Mazury", EPZG: "Zielona Góra", EPRA: "Radom",
-  EDDB: "Berlin Brandenburg", EDDF: "Frankfurt", EDDG: "Münster/Osnabrück", EDDK: "Köln/Bonn",
-  EDDM: "München", EDDN: "Nürnberg", EDDP: "Leipzig/Halle", EDFH: "Frankfurt-Hahn", EDLP: "Paderborn/Lippstadt",
-  EDSB: "Karlsruhe/Baden-Baden", EDVK: "Kassel", LKMT: "Ostrava", LKPR: "Praha", UMMS: "Minsk", UMKK: "Kaliningrad",
+  EGLL: "London Heathrow", EGKK: "London Gatwick", EGSS: "London Stansted", EGGW: "London Luton",
+  EGCC: "Manchester", EGPH: "Edinburgh", EGBB: "Birmingham",
+  LTFM: "İstanbul", LTFJ: "İstanbul Sabiha Gökçen", LTAI: "Antalya",
+  LFPG: "Paris Charles de Gaulle", LFPO: "Paris Orly", LFMN: "Nice", LFLL: "Lyon",
+  LEMD: "Madrid Barajas", LEBL: "Barcelona", LEPA: "Palma de Mallorca", LEMG: "Málaga", LEAL: "Alicante",
+  EDDF: "Frankfurt", EDDM: "München", EDDB: "Berlin Brandenburg", EDDL: "Düsseldorf", EDDH: "Hamburg",
+  LIRF: "Roma Fiumicino", LIMC: "Milano Malpensa", LIME: "Milano Bergamo", LIPZ: "Venezia", LIRN: "Napoli",
+  EHAM: "Amsterdam Schiphol", EIDW: "Dublin", LOWW: "Wien", LSZH: "Zürich", LSGG: "Genève",
+  LPPT: "Lisboa", LPPR: "Porto", LGAV: "Athína", EKCH: "København", ENGM: "Oslo Gardermoen",
+  ESSA: "Stockholm Arlanda", EBBR: "Bruxelles", EFHK: "Helsinki", LHBP: "Budapest", LKPR: "Praha", LROP: "București Otopeni",
 };
 // Lotniska Polski, gdyby nie udało się wczytać plików z listą i współrzędnymi.
 const FALLBACK = {
@@ -443,11 +451,11 @@ const isDark = () => css("color-scheme") === "dark";
 const I18N = {
   pl: {
     title: "Mapa lotów", polishTime: "czas polski", country: "Kraj",
-    allCountries: "Polska i sąsiedzi", kaliningrad: "obwód kaliningradzki",
+    allCountries: "Cała Europa",
     noCivil: "brak lotów cywilnych", noData: "brak danych z tego dnia",
     airportForms: ["lotnisko", "lotniska", "lotnisk"],
     showAll: "Pokaż wszystkie ({n})", showTop: "Pokaż tylko największe",
-    noteOnlyCountries: "Z tego dnia są dane tylko dla: {list}.",
+    noteOnlyCountries: "Z tego dnia są dane tylko dla: {list}.", noteFewCountries: "Z tego dnia są dane tylko dla {n} krajów.",
     langAria: "Switch to English", theme: "Zmień motyw", themeAria: "Zmień motyw jasny/ciemny",
     day: "Dzień", loading: "ładowanie…", allFlights: "wszystkie loty", destinations: "kierunków",
     departures: "odloty", arrivals: "przyloty", perHour: "Loty na godzinę",
@@ -468,15 +476,15 @@ const I18N = {
     errNoDays: "Brak zapisanych dni w data/index.json. Uruchom eksport: start.bat export",
     errFile: "Otwórz stronę przez serwer (start.bat), a nie bezpośrednio z pliku.",
     errLeaflet: "Nie udało się wczytać biblioteki mapy (Leaflet). Sprawdź internet i odśwież.",
-    metaDesc: "Interaktywna mapa ruchu lotniczego na lotniskach Polski i krajów sąsiednich: heatmapa, trasy i rozkład godzinowy.",
+    metaDesc: "Interaktywna mapa ruchu lotniczego na lotniskach Europy: heatmapa, trasy i rozkład godzinowy.",
   },
   en: {
     title: "Air Traffic Map", polishTime: "Polish time", country: "Country",
-    allCountries: "Poland and neighbours", kaliningrad: "Kaliningrad Oblast",
+    allCountries: "All of Europe",
     noCivil: "no civilian flights", noData: "no data for this day",
     airportForms: ["airport", "airports", "airports"],
     showAll: "Show all ({n})", showTop: "Show the busiest only",
-    noteOnlyCountries: "This day has data only for: {list}.",
+    noteOnlyCountries: "This day has data only for: {list}.", noteFewCountries: "This day has data for {n} countries only.",
     langAria: "Przełącz na polski", theme: "Change theme", themeAria: "Toggle light/dark theme",
     day: "Day", loading: "loading…", allFlights: "all flights", destinations: "destinations",
     departures: "departures", arrivals: "arrivals", perHour: "Flights per hour",
@@ -497,7 +505,7 @@ const I18N = {
     errNoDays: "No saved days in data/index.json. Run the export: start.bat export",
     errFile: "Open the page through a server (start.bat), not directly from the file.",
     errLeaflet: "Could not load the map library (Leaflet). Check your connection and reload.",
-    metaDesc: "Interactive map of air traffic at airports in Poland and its neighbouring countries: heatmap, routes and hourly breakdown.",
+    metaDesc: "Interactive map of air traffic at European airports: heatmap, routes and hourly breakdown.",
   },
 };
 let LANG = (() => {
@@ -517,7 +525,7 @@ const depArrHtml = (d, a) =>
 // Tłumaczy statyczny HTML oznaczony data-i18n / data-i18n-aria / data-i18n-title.
 function applyStatic() {
   document.documentElement.lang = LANG;
-  document.title = LANG === "pl" ? "Mapa lotów: Polska i sąsiedzi" : "Air Traffic Map: Poland and neighbours";
+  document.title = LANG === "pl" ? "Mapa lotów: Europa" : "Air Traffic Map: Europe";
   document.querySelector('meta[name="description"]').setAttribute("content", t("metaDesc"));
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
@@ -538,19 +546,17 @@ function fillDaySelect() {
 const dayCountries = () => (state.day?.countries?.length ? state.day.countries : ["PL"]).filter((c) => COUNTRY_CODES.includes(c));
 const countryAirports = (code) => Object.keys(AIRPORTS).filter((icao) => AIRPORTS[icao].country === code);
 function countryName(code) {
-  let name = code;
-  try { name = new Intl.DisplayNames([LOCALE()], { type: "region" }).of(code) || code; } catch (e) {}
-  return code === "RU" ? `${name} (${t("kaliningrad")})` : name;
+  try { return new Intl.DisplayNames([LOCALE()], { type: "region" }).of(code) || code; } catch (e) { return code; }
 }
 // Lotniska widoczne teraz na mapie: kraje z danymi z wybranego dnia, zawężone do wybranego kraju.
-function activeAirports() {
+// Zbiór liczymy raz po zmianie dnia albo kraju (refreshActive), bo pyta o niego każdy lot z dnia.
+let ACTIVE = new Set();
+function refreshActive() {
   const ok = new Set(dayCountries());
-  return Object.keys(AIRPORTS).filter((icao) => ok.has(AIRPORTS[icao].country) && (state.country === "all" || AIRPORTS[icao].country === state.country));
+  ACTIVE = new Set(Object.keys(AIRPORTS).filter((icao) => ok.has(AIRPORTS[icao].country) && (state.country === "all" || AIRPORTS[icao].country === state.country)));
 }
-const isActive = (icao) => {
-  const a = AIRPORTS[icao];
-  return !!a && (state.country === "all" || a.country === state.country) && dayCountries().includes(a.country);
-};
+const activeAirports = () => [...ACTIVE];
+const isActive = (icao) => ACTIVE.has(icao);
 // Polska liczba mnoga: 1 lotnisko, 2-4 lotniska (poza 12-14), reszta lotnisk.
 function plural(n, forms) {
   if (LANG !== "pl") return n === 1 ? forms[0] : forms[1];
@@ -567,8 +573,11 @@ function fillCountrySelect() {
     const why = !n ? t("noCivil") : !have.includes(code) ? t("noData") : `${n} ${plural(n, I18N[LANG].airportForms)}`;
     return `<option value="${esc(code)}"${n && have.includes(code) ? "" : " disabled"}>${esc(countryName(code))} · ${esc(why)}</option>`;
   };
-  sel.innerHTML = `<option value="all">${esc(t("allCountries"))}</option>` + COUNTRY_CODES.map(opt).join("");
+  // Kraje alfabetycznie w bieżącym języku.
+  const codes = [...COUNTRY_CODES].sort((a, b) => countryName(a).localeCompare(countryName(b), LOCALE()));
+  sel.innerHTML = `<option value="all">${esc(t("allCountries"))}</option>` + codes.map(opt).join("");
   if (state.country !== "all" && !(have.includes(state.country) && countryAirports(state.country).length)) state.country = "all";
+  refreshActive();
   sel.value = state.country;
   sel.disabled = false;
 }
@@ -578,7 +587,10 @@ function updateSubtitle() {
   $("subtitle").textContent = `${n} ${plural(n, I18N[LANG].airportForms)} · ${t("polishTime")}`;
 }
 
+// Widok całej Europy: stały kadr na kontynent, taki sam każdego dnia.
+const EUROPE_VIEW = [[35.5, -10.5], [61, 33]];
 function fitToAirports() {
+  if (ACTIVE.size > BADGE_ALL && state.country === "all") { map.fitBounds(EUROPE_VIEW); return; }
   const pts = activeAirports().map((icao) => [AIRPORTS[icao].lat, AIRPORTS[icao].lon]);
   if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 8 });
 }
@@ -586,6 +598,7 @@ function fitToAirports() {
 function setCountry(code, fit = true) {
   state.country = code;
   state.rankAll = false;
+  refreshActive();
   if (state.selected && !isActive(state.selected)) state.selected = null;
   const url = new URL(location.href);
   if (code === "all") url.searchParams.delete("country"); else url.searchParams.set("country", code);
@@ -698,10 +711,35 @@ async function fetchJSON(url) {
   return res.json();
 }
 
+// Zbiorczy plik dnia (nowsze eksporty): lotnisko -> d/a -> godzina -> drugie lotnisko -> liczba.
+// Rozwijamy go do tej samej listy lotów, jaką daje CSV, więc reszta strony nie widzi różnicy.
+function flightsFromSummary(json) {
+  const flights = [];
+  for (const [ap, dirs] of Object.entries(json.airports || {})) {
+    if (!AIRPORTS[ap]) continue;
+    for (const [key, type] of [["d", "departure"], ["a", "arrival"]]) {
+      for (const [hour, others] of Object.entries(dirs[key] || {})) {
+        const h = Number(hour);
+        if (!(h >= 0 && h <= 23)) continue;
+        for (const [other, n] of Object.entries(others)) {
+          for (let i = 0; i < n; i++) flights.push({ type, ap, hour: h, other: other === ap ? "" : other });
+        }
+      }
+    }
+  }
+  return flights;
+}
+
 async function loadDay(day) {
   if (state.cache.has(day.date)) return state.cache.get(day.date);
   const res = await fetch(`${DATA_DIR}${day.file}?v=${Date.now()}`);
   if (!res.ok) throw new Error(`${day.file}: HTTP ${res.status}`);
+  if (day.file.endsWith(".json")) {
+    const json = await res.json();
+    const data = { flights: flightsFromSummary(json), outside: Number(json.outside) || 0 };
+    state.cache.set(day.date, data);
+    return data;
+  }
   const rows = parseCSV((await res.text()).trim());
   const idx = Object.fromEntries(rows[0].map((h, i) => [h.trim(), i]));
   for (const k of ["type", "airport", "firstSeen", "lastSeen"]) if (idx[k] === undefined) throw new Error(t("errColumn", { k, file: day.file }));
@@ -824,13 +862,15 @@ function setupHistogram() {
   }));
 }
 
+const BADGE_ALL = 40;
 function renderMap(list, counts) {
   const dark = isDark();
   // Heatmapa: waga punktu = pozycja na wspólnej skali, więc środek plamy ma kolor plakietki.
   const max = Math.max(1, ...Object.values(counts).map((c) => c.total));
   if (map.getSize().x > 0) {
-    // Przy oddaleniu mniejsze plamy, żeby sąsiednie lotniska (np. w Zagłębiu Ruhry) nie zlewały się w jedną.
-    const z = map.getZoom(), radius = z >= 6 ? 55 : z >= 5 ? 38 : 26;
+    // Przy oddaleniu mniejsze plamy: heatmapa sumuje nakładające się plamy, więc bez tego skupisko
+    // małych lotnisk (np. greckie wyspy) świeciłoby na czerwono jak wielki hub.
+    const z = map.getZoom(), radius = z >= 6 ? 55 : z >= 5.5 ? 38 : z >= 5 ? 28 : z >= 4.5 ? 17 : 11;
     heatLayer.setOptions({ max: 1, gradient: heatGradient(), radius, blur: Math.round(radius * 0.7) });
     heatLayer.setLatLngs(Object.entries(counts).filter(([, c]) => c.total > 0)
       .map(([icao, c]) => [AIRPORTS[icao].lat, AIRPORTS[icao].lon, tOf(perHour(c.total))]));
@@ -843,9 +883,26 @@ function renderMap(list, counts) {
   // pierścień = podział na odloty (pomarańczowy) i przyloty (niebieski).
   circleLayer.clearLayers();
   const far = map.getZoom() < 5.5; // przy oddaleniu mniejsze plakietki, żeby się nie nakładały
-  for (const [icao, c] of Object.entries(counts)) {
+  // W widoku całej Europy pełne plakietki dostają tylko największe lotniska (im dalej, tym mniej);
+  // reszta to małe kropki w kolorze skali (bez ruchu: nic), dopóki mapa nie jest przybliżona.
+  const entries = Object.entries(counts);
+  const zoom = map.getZoom(), badgeTop = zoom < 4.5 ? 22 : 40;
+  const crowded = entries.length > BADGE_ALL && zoom < 5.5;
+  const topSet = crowded ? new Set([...entries].sort((x, y) => y[1].total - x[1].total).slice(0, badgeTop).map(([icao]) => icao)) : null;
+  for (const [icao, c] of entries) {
     const a = AIRPORTS[icao];
     const sel = icao === state.selected;
+    if (topSet && !topSet.has(icao) && !sel) {
+      if (!c.total) continue;
+      const dot = L.marker([a.lat, a.lon], {
+        icon: L.divIcon({ html: `<div class="ap-dot" style="background:${seqColor(c.total)}"></div>`, className: "ap-icon", iconSize: [10, 10], iconAnchor: [5, 5] }),
+        zIndexOffset: -100000, title: `${a.name}: ${c.total} ${t("flightsWord")}`, keyboard: false,
+      });
+      dot.bindTooltip(`<b>${esc(a.name)} (${a.iata})</b><br>${depArrHtml(c.departure, c.arrival)}`, { direction: "top", offset: [0, -5] });
+      dot.on("click", () => selectAirport(icao));
+      dot.addTo(circleLayer);
+      continue;
+    }
     let size = c.total ? 30 + Math.sqrt(c.total) * 2.1 : 24;
     if (far) size = c.total ? Math.max(18, size * 0.6) : 12;
     const depPct = c.total ? (c.departure / c.total) * 100 : 0;
@@ -1055,7 +1112,9 @@ function updateNotes() {
   if (!day) return;
   if (state.outside) notes.push(t("noteOutside", { n: state.outside }));
   const have = dayCountries();
-  if (have.length < COUNTRY_CODES.filter((c) => countryAirports(c).length).length) notes.push(t("noteOnlyCountries", { list: have.map(countryName).join(", ") }));
+  if (have.length < COUNTRY_CODES.filter((c) => countryAirports(c).length).length) {
+    notes.push(have.length <= 8 ? t("noteOnlyCountries", { list: have.map(countryName).join(", ") }) : t("noteFewCountries", { n: have.length }));
+  }
   if (day.missing?.length) notes.push(t("noteMissing", { list: day.missing.join(", ") }));
   if (day.note && LANG === "pl") notes.push(day.note);
   $("note").textContent = notes.join(" ");
@@ -1126,9 +1185,9 @@ async function init() {
   $("dClose").addEventListener("click", clearSelection);
   $("countrySelect").addEventListener("change", (e) => setCountry(e.target.value));
   $("rankMore").addEventListener("click", () => { state.rankAll = !state.rankAll; render(); });
-  // Rozmiar plakietek i plam heatmapy zależy od przybliżenia (progi 5, 5.5 i 6).
+  // Rozmiar i liczba plakietek oraz plamy heatmapy zależą od przybliżenia (progi co pół poziomu od 4 do 6.5).
   let lastZoomBand = null;
-  const zoomBand = () => { const z = map.getZoom(); return z < 5 ? 0 : z < 5.5 ? 1 : z < 6 ? 2 : 3; };
+  const zoomBand = () => Math.max(3.5, Math.min(6.5, Math.floor(map.getZoom() * 2) / 2));
   map.on("zoomend", () => { const b = zoomBand(); if (b !== lastZoomBand) { lastZoomBand = b; render(); } });
   $("themeBtn").addEventListener("click", () => setTheme(isDark() ? "light" : "dark"));
   $("langBtn").addEventListener("click", () => setLang(LANG === "pl" ? "en" : "pl"));
@@ -1143,6 +1202,7 @@ async function init() {
     ]);
     state.coords = coords;
     buildAirports(tracked, coords);
+    refreshActive();
     const wantedCountry = (new URL(location.href).searchParams.get("country") || "").toUpperCase();
     if (COUNTRY_CODES.includes(wantedCountry)) state.country = wantedCountry;
     state.days = index.days || [];
