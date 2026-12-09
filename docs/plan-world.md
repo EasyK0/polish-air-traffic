@@ -5,6 +5,10 @@
 > **Status (2026-11-10):** the colour scale is ready for it (release 1.1.0): colours follow flights per hour and the top of the scale is computed from the day's data, so the map will not turn red everywhere when more countries are added. Everything else below is still to do.
 >
 > **Status (2026-11-15):** the first step beyond Poland (release 1.2.0): the map also covers the countries bordering Poland (Germany, Czechia, Slovakia, Lithuania, Belarus, Kaliningrad Oblast; Ukraine without airports, because its airspace is closed), 52 airports in total. There is a country picker (`?country=DE`), the airport list is no longer hard-coded in the page (`data/airports_tracked.json`), and `airports_coords.json` carries the airport's country. The export still asks about each airport separately (about 3,100 of the 4,000 daily credits), so more countries need `/flights/all` from point 1. Hours are shared by every country (Polish time); per-airport time zones come later.
+>
+> **Status (2026-11-15, release 1.3.0):** Europe through its biggest airports: 15 Polish ones and the 45 biggest in 20 other countries, 60 in total (3,600 of the 4,000 daily credits). The neighbours from 1.2.0 were replaced by this list. A day is saved as a summary file (point 2, one file per day).
+>
+> **Result of the `/flights/all` test (stage 1, 2026-11-15, day 2026-11-09):** the endpoint works on a free account and costs 30 credits per 2 h window (14 windows = 420 a day), but returns only about 27% of the flights the per-airport requests give (Poland 376 instead of 1,401, Warsaw 117 instead of 497). The main plan from point 1 is therefore out and plan B stays: per-airport requests for the biggest airports. More airports need more credits (e.g. an account feeding data to OpenSky has 8,000) or another source.
 
 ## Goal
 The same map as for Poland (heatmap, badges, routes, hourly chart, ranking, airport details), but with any country to choose from and a view of the whole world. Data still from OpenSky, updated daily by GitHub Actions, demo on GitHub Pages.
