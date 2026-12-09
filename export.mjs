@@ -1,6 +1,7 @@
-// Eksport lotów z lotnisk Polski i krajów z nią graniczących (lista: data/airports_tracked.json)
-// za jeden dzień do data/flights_YYYY-MM-DD.csv
-// i odświeżenie data/index.json (lista dni dla mapy).
+// Eksport lotów z lotnisk polskich i największych w Europie (lista: data/airports_tracked.json)
+// za jeden dzień do zbiorczego pliku data/flights_YYYY-MM-DD.json
+// (lotnisko -> godzina -> kierunek -> liczba lotów) i odświeżenie data/index.json (lista dni dla mapy).
+// Starsze dni są zapisane jako surowy CSV (data/flights_YYYY-MM-DD.csv); mapa czyta oba formaty.
 //
 // Użycie:
 //   node export.mjs                          wczoraj, źródło wybrane automatycznie
@@ -16,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, yesterday, sleep, toCsv } from "./lib/common.mjs";
 import { trackedList, countriesOf } from "./lib/airports.mjs";
+import { aggregate } from "./lib/aggregate.mjs";
 import { createOpenSky } from "./sources/opensky.mjs";
 import { createAeroDataBox } from "./sources/aerodatabox.mjs";
 
@@ -40,9 +42,13 @@ function buildIndex() {
   fs.mkdirSync(DATA, { recursive: true });
   const days = [];
   for (const f of fs.readdirSync(DATA)) {
-    const m = /^flights_(\d{4}-\d{2}-\d{2})\.csv$/.exec(f);
+    const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
     if (!m) continue;
-    const rows = fs.readFileSync(path.join(DATA, f), "utf8").trim().split("\n").length - 1;
+    // Dzień zapisany na oba sposoby (ponowny eksport starego dnia): wygrywa plik zbiorczy.
+    if (m[2] === "csv" && fs.existsSync(path.join(DATA, `flights_${m[1]}.json`))) continue;
+    const rows = m[2] === "json"
+      ? JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8")).flights
+      : fs.readFileSync(path.join(DATA, f), "utf8").trim().split("\n").length - 1;
     let meta = {};
     const metaFile = path.join(DATA, `flights_${m[1]}.meta.json`);
     if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
@@ -53,7 +59,7 @@ function buildIndex() {
   const keep = Number(args.keep);
   if (keep > 0 && days.length > keep) {
     for (const d of days.splice(keep)) {
-      for (const f of [d.file, `flights_${d.date}.meta.json`]) fs.rmSync(path.join(DATA, f), { force: true });
+      for (const f of [`flights_${d.date}.csv`, `flights_${d.date}.json`, `flights_${d.date}.meta.json`]) fs.rmSync(path.join(DATA, f), { force: true });
       console.log(`Usunięto stary dzień ${d.date} (--keep=${keep})`);
     }
   }
@@ -122,13 +128,16 @@ async function main() {
     }
   }
 
-  const out = path.join(DATA, `flights_${date}.csv`);
-  fs.writeFileSync(out, toCsv(rows));
+  const day = aggregate(rows, { date, tz: TZ });
+  const out = path.join(DATA, `flights_${date}.json`);
+  fs.writeFileSync(out, JSON.stringify(day));
   fs.rmSync(partial, { force: true });
+  fs.rmSync(path.join(DATA, `flights_${date}.csv`), { force: true }); // dawny zapis tego dnia
   const missing = failed.map((j) => j.label);
   fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing }, null, 2));
 
-  console.log(`\nZapisano ${path.relative(ROOT, out)} (${rows.length} lotów)`);
+  console.log(`\nZapisano ${path.relative(ROOT, out)} (${day.flights} lotów na ${Object.keys(day.airports).length} lotniskach, ${Math.round(fs.statSync(out).size / 1024)} KB)`);
+  if (day.outside) console.log(`Pominięto ${day.outside} lotów z czasem spoza dnia.`);
   if (missing.length) console.warn(`UWAGA, brakuje danych: ${missing.join("; ")}`);
   const quota = source.quota?.();
   if (quota) console.log(quota);
