@@ -1,6 +1,6 @@
 // Buduje z publicznej bazy OurAirports (domena publiczna) dwa pliki:
 //   data/airports_coords.json   współrzędne, nazwa, miasto i kraj lotnisk (do rysowania tras)
-//   data/airports_tracked.json  lotniska, o które pyta eksport: Polska i kraje z nią graniczące
+//   data/airports_tracked.json  lotniska, o które pyta eksport: polskie i największe w Europie
 // Plik źródłowy: https://davidmegginson.github.io/ourairports-data/airports.csv
 //
 // Użycie: node tools/build_airports.mjs <ścieżka do airports.csv>
@@ -24,6 +24,7 @@ console.log(`Zapisano ${Object.keys(coords).length} lotnisk do ${coordsFile} (${
 
 const tracked = buildTracked(airports);
 const trackedFile = path.join(data, "airports_tracked.json");
-fs.writeFileSync(trackedFile, JSON.stringify(tracked, null, 2) + "\n");
+// jeden kraj w wierszu: czytelny diff przy zmianach listy
+fs.writeFileSync(trackedFile, `{\n${Object.entries(tracked).map(([code, list]) => `  ${JSON.stringify(code)}: ${JSON.stringify(list)}`).join(",\n")}\n}\n`);
 console.log(`Zapisano ${trackedList(tracked).length} śledzonych lotnisk do ${trackedFile}`);
-for (const [code, list] of Object.entries(tracked)) console.log(`  ${code}: ${list.length} ${list.join(" ")}`);
+console.log(`  ${Object.entries(tracked).map(([code, list]) => `${code} ${list.length}`).join(", ")}`);

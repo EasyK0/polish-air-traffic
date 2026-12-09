@@ -4,6 +4,8 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 ## [Unreleased]
 
+- Europe through its biggest airports: `data/airports_tracked.json` now lists all 15 Polish airports and the 45 biggest airports of 20 other European countries (a hand-picked list, `HUBS` in `lib/airports.mjs`, because OurAirports has no traffic figures; no Russian airports, OpenSky barely sees them). 60 airports use 3,600 of the 4,000 daily OpenSky credits. This replaces the list of Poland's neighbours from 1.2.0; the file is written with one country per line and the tests follow the new rule.
+
 ## [1.2.0] - 2026-11-26
 
 The first step beyond Poland (see `docs/plan-swiat.md`): the map now also covers the countries bordering Poland, 52 airports in total, with a country picker. Neighbour data starts with the first daily export after this release; earlier days show Poland only.

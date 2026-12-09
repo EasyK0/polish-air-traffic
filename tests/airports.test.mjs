@@ -1,11 +1,11 @@
 // Tests for lib/airports.mjs: reading OurAirports rows, the coordinates file and the list of
-// airports the export asks about (Poland and its neighbours). No network, no files.
+// airports the export asks about (every Polish one and the biggest in Europe). No network.
 // Run: node --test tests/*.test.mjs
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
-  COUNTRIES, parseCsv, readAirports, buildCoords, buildTracked, trackedList, countriesOf,
+  HUBS, parseCsv, readAirports, buildCoords, buildTracked, trackedList, countriesOf,
 } from "../lib/airports.mjs";
 
 const HEADER = "id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,icao_code,iata_code,gps_code";
@@ -73,35 +73,30 @@ describe("buildCoords", () => {
 });
 
 describe("buildTracked", () => {
-  const tracked = buildTracked(readAirports(CSV));
+  const airports = readAirports(CSV);
+  const tracked = buildTracked(airports, ["LZIB", "EDDF", "LKTB", "LKPR", "EPWA"]);
 
-  test("Poland first, then the neighbours, in the order of COUNTRIES", () => {
-    assert.deepEqual(Object.keys(tracked), ["PL", "DE", "CZ", "SK", "UA", "BY", "LT", "RU"]);
-    assert.deepEqual(Object.keys(tracked), COUNTRIES.map((c) => c.code));
+  test("Poland first, then the countries of the listed airports alphabetically", () => {
+    assert.deepEqual(Object.keys(tracked), ["PL", "CZ", "DE", "SK"]);
   });
 
   test("Poland: large and medium airports with scheduled flights, large first", () => {
     assert.deepEqual(tracked.PL, ["EPWA", "EPSY"]);
   });
 
-  test("neighbours: only large airports with scheduled flights, plus the listed extras", () => {
+  test("other countries: only the listed airports, in the order of the list", () => {
     assert.deepEqual(tracked.DE, ["EDDF"]);
-    assert.deepEqual(tracked.CZ, ["LKPR", "LKTB"]);
+    assert.deepEqual(tracked.CZ, ["LKTB", "LKPR"]);
     assert.deepEqual(tracked.SK, ["LZIB"]);
   });
 
-  test("Ukraine has no scheduled flights, so its list is empty", () => {
-    assert.deepEqual(tracked.UA, []);
-  });
-
-  test("Russia means the Kaliningrad region only", () => {
-    assert.deepEqual(tracked.RU, ["UMKK"]);
+  test("an airport missing from the database is an error, not a silent gap", () => {
+    assert.throws(() => buildTracked(airports, ["EDDF", "XXXX"]), /XXXX/);
   });
 
   test("trackedList and countriesOf", () => {
-    assert.deepEqual(trackedList(tracked), ["EPWA", "EPSY", "EDDF", "LKPR", "LKTB", "LZIB", "UMKK"]);
+    assert.deepEqual(trackedList(tracked), ["EPWA", "EPSY", "LKTB", "LKPR", "EDDF", "LZIB"]);
     assert.deepEqual(countriesOf(["EPWA", "EDDF", "KJFK"], tracked), ["PL", "DE"]);
-    assert.deepEqual(countriesOf(trackedList(tracked), tracked), ["PL", "DE", "CZ", "SK", "RU"]);
   });
 });
 
@@ -109,14 +104,16 @@ describe("data/airports_tracked.json", () => {
   const tracked = JSON.parse(fs.readFileSync(new URL("../data/airports_tracked.json", import.meta.url), "utf8"));
   const coords = JSON.parse(fs.readFileSync(new URL("../data/airports_coords.json", import.meta.url), "utf8"));
 
-  test("lists the countries of COUNTRIES and still has the 15 Polish airports", () => {
-    assert.deepEqual(Object.keys(tracked), COUNTRIES.map((c) => c.code));
+  test("Poland first with its 15 airports, then every airport of HUBS", () => {
+    assert.equal(Object.keys(tracked)[0], "PL");
     assert.deepEqual([...tracked.PL].sort(), ["EPBY", "EPGD", "EPKK", "EPKT", "EPLB", "EPLL", "EPMO", "EPPO", "EPRA", "EPRZ", "EPSC", "EPSY", "EPWA", "EPWR", "EPZG"]);
+    assert.deepEqual(trackedList(tracked).filter((icao) => !tracked.PL.includes(icao)).sort(), [...HUBS].sort());
   });
 
   test("every tracked airport has coordinates and the right country, with no duplicates", () => {
     const all = trackedList(tracked);
     assert.equal(new Set(all).size, all.length);
+    assert.equal(new Set(HUBS).size, HUBS.length);
     for (const [code, list] of Object.entries(tracked)) {
       for (const icao of list) assert.equal(coords[icao]?.[5], code, icao);
     }
