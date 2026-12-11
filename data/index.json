@@ -1,6 +1,36 @@
 {
-  "generated": "2026-12-10T22:36:02.627Z",
+  "generated": "2026-12-11T23:25:26.805Z",
   "days": [
+    {
+      "date": "2026-12-11",
+      "file": "flights_2026-12-11.json",
+      "rows": 26734,
+      "source": "opensky",
+      "missing": [],
+      "countries": [
+        "PL",
+        "AT",
+        "BE",
+        "CH",
+        "CZ",
+        "DE",
+        "DK",
+        "ES",
+        "FI",
+        "FR",
+        "GB",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "NL",
+        "NO",
+        "PT",
+        "RO",
+        "SE",
+        "TR"
+      ]
+    },
     {
       "date": "2026-12-09",
       "file": "flights_2026-12-09.json",
