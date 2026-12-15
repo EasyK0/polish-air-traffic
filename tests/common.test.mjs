@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   localMidnightUtc, localDate, dayBoundsUnix, toCsv, CSV_HEADER,
-  loadConfig, fetchJson, HttpError,
+  loadConfig, fetchJson, HttpError, missingDays,
 } from "../lib/common.mjs";
 
 const TZ = "Europe/Warsaw";
@@ -164,5 +164,16 @@ describe("fetchJson", () => {
     fakeFetch({ status: 429, headers: { "x-rate-limit-retry-after-seconds": "3600" } });
     await assert.rejects(fetchJson("https://x", {}, fast), (e) => e instanceof HttpError && e.status === 429);
     assert.equal(calls, 1);
+  });
+});
+
+describe("missingDays", () => {
+  test("newest missing day first, across a month end", () => {
+    const have = new Set(["2026-12-14", "2026-12-12", "2026-12-11", "2026-12-01"]);
+    assert.deepEqual(missingDays(have, "2026-12-14", 5), ["2026-12-13", "2026-12-10"]);
+    assert.deepEqual(missingDays(have, "2026-12-02", 3), ["2026-12-02", "2026-11-30"]);
+  });
+  test("nothing missing", () => {
+    assert.deepEqual(missingDays(new Set(["2026-12-14", "2026-12-13"]), "2026-12-14", 2), []);
   });
 });
