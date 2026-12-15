@@ -4,7 +4,8 @@
 // Starsze dni są zapisane jako surowy CSV (data/flights_YYYY-MM-DD.csv); mapa czyta oba formaty.
 //
 // Użycie:
-//   node export.mjs                          wczoraj, źródło wybrane automatycznie
+//   node export.mjs                          najnowszy brakujący dzień z ostatnich 30 (zwykle wczoraj),
+//                                            źródło wybrane automatycznie; nic, gdy niczego nie brakuje
 //   node export.mjs --source=opensky         OpenSky Network (OAuth2)
 //   node export.mjs --source=aerodatabox     AeroDataBox przez API.Market
 //   node export.mjs --date=2026-11-03 --airports=EPWA,EPKK
@@ -15,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig, yesterday, sleep, toCsv } from "./lib/common.mjs";
+import { loadConfig, yesterday, missingDays, sleep, toCsv } from "./lib/common.mjs";
 import { trackedList, countriesOf } from "./lib/airports.mjs";
 import { aggregate } from "./lib/aggregate.mjs";
 import { createOpenSky } from "./sources/opensky.mjs";
@@ -78,10 +79,24 @@ function pickSource(cfg) {
 async function main() {
   if (args["index-only"]) return buildIndex();
 
+  // Bez --date: najnowszy dzień, którego brakuje w data/ (dzień to ok. 3600 z 4000 dziennych
+  // kredytów OpenSky, więc jeden dzień na przebieg; zaległe dni dochodzą w kolejnych przebiegach).
+  let date = args.date;
+  if (typeof date !== "string") {
+    const have = new Set();
+    if (fs.existsSync(DATA)) for (const f of fs.readdirSync(DATA)) {
+      const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
+      if (m) have.add(m[1]);
+    }
+    date = missingDays(have, yesterday(TZ))[0];
+    if (!date) {
+      console.log("Wszystkie dni z ostatnich 30 są już pobrane, nic do zrobienia.");
+      return;
+    }
+  }
   const cfg = loadConfig(path.join(ROOT, "api_key.txt"));
   const source = pickSource(cfg);
   const tracked = loadTracked();
-  const date = typeof args.date === "string" ? args.date : yesterday(TZ);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Zła data: ${date}`);
   const airports = typeof args.airports === "string" ? args.airports.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean) : trackedList(tracked);
   const pause = Number(args.sleep ?? 500);

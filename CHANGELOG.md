@@ -4,6 +4,11 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-15
+
+- Days no longer go missing from the map. GitHub starts the daily export hours late, and the export always fetched "yesterday" counted from the moment it ran, so when two runs fell on the same Warsaw date a day was skipped (2026-11-30, 2026-12-10 and 2026-12-13 have no data). Without `--date` the export now fetches the newest day of the last 30 that has no file in `data/`, which is yesterday on a normal day and an older gap when yesterday is already there; when nothing is missing it does nothing. One day still takes about 3,600 of the 4,000 daily OpenSky credits, so missed days come back one run at a time. New `missingDays()` in `lib/common.mjs` with tests.
+- The daily data commit is named after the day it adds, not the newest day in `data/index.json`.
+
 ## [1.3.0] - 2026-12-09
 
 Europe through its biggest airports (see `docs/plan-swiat.md`): all 15 Polish airports and the 45 biggest in 20 other countries. Europe data starts with the first daily export after this release; earlier days keep what they had.
