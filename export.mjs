@@ -4,8 +4,8 @@
 // Starsze dni są zapisane jako surowy CSV (data/flights_YYYY-MM-DD.csv); mapa czyta oba formaty.
 //
 // Użycie:
-//   node export.mjs                          najnowszy brakujący dzień z ostatnich 30 (zwykle wczoraj),
-//                                            źródło wybrane automatycznie; nic, gdy niczego nie brakuje
+//   node export.mjs                          najstarszy brakujący (albo niepełny) dzień z ostatnich 30,
+//                                            zwykle wczoraj; źródło wybrane automatycznie; nic, gdy niczego nie brakuje
 //   node export.mjs --source=opensky         OpenSky Network (OAuth2)
 //   node export.mjs --source=aerodatabox     AeroDataBox przez API.Market
 //   node export.mjs --date=2026-11-03 --airports=EPWA,EPKK
@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig, yesterday, missingDays, sleep, toCsv } from "./lib/common.mjs";
+import { loadConfig, yesterday, missingDays, needsRetry, sleep, toCsv } from "./lib/common.mjs";
 import { trackedList, countriesOf } from "./lib/airports.mjs";
 import { aggregate } from "./lib/aggregate.mjs";
 import { createOpenSky } from "./sources/opensky.mjs";
@@ -32,6 +32,14 @@ const POLAND = ["EPWA", "EPMO", "EPKK", "EPGD", "EPWR", "EPKT", "EPPO", "EPSC", 
 function loadTracked() {
   const file = path.join(DATA, "airports_tracked.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { PL: POLAND };
+}
+
+function readMeta(date) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(DATA, `flights_${date}.meta.json`), "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -71,7 +79,7 @@ function buildIndex() {
 function pickSource(cfg) {
   const want = args.source;
   if (want === "opensky" || (!want && cfg.OPENSKY_CLIENT_ID)) return createOpenSky(cfg, { tz: TZ });
-  if (want === "aerodatabox" || (!want && cfg.API_MARKET_KEY)) return createAeroDataBox(cfg);
+  if (want === "aerodatabox" || (!want && cfg.API_MARKET_KEY)) return createAeroDataBox(cfg, { tz: TZ });
   if (want) throw new Error(`Nieznane źródło: ${want} (opensky | aerodatabox)`);
   throw new Error("Brak kluczy API. Skopiuj api_key.template.txt jako api_key.txt i uzupełnij.");
 }
@@ -79,14 +87,15 @@ function pickSource(cfg) {
 async function main() {
   if (args["index-only"]) return buildIndex();
 
-  // Bez --date: najnowszy dzień, którego brakuje w data/ (dzień to ok. 3600 z 4000 dziennych
-  // kredytów OpenSky, więc jeden dzień na przebieg; zaległe dni dochodzą w kolejnych przebiegach).
+  // Bez --date: najstarszy dzień, którego brakuje w data/ albo który zapisał się z brakami
+  // (dzień to ok. 3600 z 4000 dziennych kredytów OpenSky, więc jeden dzień na przebieg; zaległe
+  // dni dochodzą w kolejnych przebiegach).
   let date = args.date;
   if (typeof date !== "string") {
     const have = new Set();
     if (fs.existsSync(DATA)) for (const f of fs.readdirSync(DATA)) {
       const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
-      if (m) have.add(m[1]);
+      if (m && !needsRetry(readMeta(m[1]))) have.add(m[1]);
     }
     date = missingDays(have, yesterday(TZ))[0];
     if (!date) {
@@ -143,13 +152,29 @@ async function main() {
     }
   }
 
+  if (!rows.length && failed.length) {
+    // Nic nie przyszło (np. źródło nie działa albo skończyły się kredyty): nie zapisujemy pustego dnia.
+    throw new Error(`Żadne zapytanie się nie udało, dzień ${date} nie został zapisany.`);
+  }
   const day = aggregate(rows, { date, tz: TZ });
   const out = path.join(DATA, `flights_${date}.json`);
+  // dzień zapisany wcześniej (z meta albo bez) to już jedna próba
+  const prevMeta = readMeta(date);
+  const attempts = (prevMeta?.attempts ?? (fs.existsSync(out) ? 1 : 0)) + 1;
+  const prevFlights = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")).flights : 0;
+  if (prevFlights > day.flights) {
+    // Ponowna próba dała mniej lotów niż poprzedni zapis: zostawiamy stary, liczymy tylko próbę.
+    fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ ...prevMeta, date, attempts }, null, 2));
+    fs.rmSync(partial, { force: true });
+    console.warn(`\nPonowna próba dała ${day.flights} lotów, poprzedni zapis ma ${prevFlights}: zostaje poprzedni (próba ${attempts}).`);
+    process.exitCode = 2;
+    return;
+  }
   fs.writeFileSync(out, JSON.stringify(day));
   fs.rmSync(partial, { force: true });
   fs.rmSync(path.join(DATA, `flights_${date}.csv`), { force: true }); // dawny zapis tego dnia
   const missing = failed.map((j) => j.label);
-  fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing }, null, 2));
+  fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing, attempts }, null, 2));
 
   console.log(`\nZapisano ${path.relative(ROOT, out)} (${day.flights} lotów na ${Object.keys(day.airports).length} lotniskach, ${Math.round(fs.statSync(out).size / 1024)} KB)`);
   if (day.outside) console.log(`Pominięto ${day.outside} lotów z czasem spoza dnia.`);

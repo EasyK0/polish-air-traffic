@@ -1,5 +1,5 @@
-# Codziennie pobiera loty z OpenSky i dopisuje je do data/: wczoraj albo najnowszy
-# brakujący dzień, gdy któryś przepadł (GitHub uruchamia zadanie z dużym opóźnieniem).
+# Codziennie pobiera loty z OpenSky i dopisuje je do data/: najstarszy brakujący albo niepełny
+# dzień z ostatnich 30, zwykle wczoraj (GitHub uruchamia zadanie z dużym opóźnieniem).
 # Po pushu GitHub Pages sam odświeża demo.
 #
 # Wymagane sekrety repozytorium (Settings -> Secrets and variables -> Actions):
@@ -10,10 +10,13 @@ on:
   schedule:
     # 06:15 UTC = 07:15 / 08:15 w Polsce; OpenSky przelicza poprzedni dzień w nocy.
     - cron: "15 6 * * *"
+    # Drugi termin: łata dzień, który przepadł albo zapisał się z brakami. Gdy niczego nie
+    # brakuje, kończy się od razu i nie zużywa kredytów.
+    - cron: "45 13 * * *"
   workflow_dispatch:
     inputs:
       date:
-        description: "Dzień do pobrania (RRRR-MM-DD), puste = najnowszy brakujący"
+        description: "Dzień do pobrania (RRRR-MM-DD), puste = najstarszy brakujący"
         required: false
 
 permissions:
@@ -61,4 +64,6 @@ jobs:
           if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
           day=$(git diff --cached --name-only --diff-filter=AM | grep -oE 'flights_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json' | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
           git commit -m "Dane: ${day:-$(jq -r '.days[0].date' data/index.json)}"
+          # main mógł się zmienić w trakcie eksportu: dociągamy zmiany, żeby push się nie odbił
+          git pull --rebase
           git push

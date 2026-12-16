@@ -8,8 +8,9 @@ import os from "node:os";
 import path from "node:path";
 import {
   localMidnightUtc, localDate, dayBoundsUnix, toCsv, CSV_HEADER,
-  loadConfig, fetchJson, HttpError, missingDays,
+  loadConfig, fetchJson, HttpError, missingDays, needsRetry, MAX_ATTEMPTS, localDateTime,
 } from "../lib/common.mjs";
+import { createAeroDataBox } from "../sources/aerodatabox.mjs";
 
 const TZ = "Europe/Warsaw";
 const iso = (ms) => new Date(ms).toISOString();
@@ -168,12 +169,42 @@ describe("fetchJson", () => {
 });
 
 describe("missingDays", () => {
-  test("newest missing day first, across a month end", () => {
+  test("oldest missing day first, across a month end", () => {
     const have = new Set(["2026-12-14", "2026-12-12", "2026-12-11", "2026-12-01"]);
-    assert.deepEqual(missingDays(have, "2026-12-14", 5), ["2026-12-13", "2026-12-10"]);
-    assert.deepEqual(missingDays(have, "2026-12-02", 3), ["2026-12-02", "2026-11-30"]);
+    assert.deepEqual(missingDays(have, "2026-12-14", 5), ["2026-12-10", "2026-12-13"]);
+    assert.deepEqual(missingDays(have, "2026-12-02", 3), ["2026-11-30", "2026-12-02"]);
+  });
+  test("a skipped run is filled later: the old gap comes before the new yesterday", () => {
+    const have = new Set(["2026-12-03", "2026-12-05"]);
+    assert.equal(missingDays(have, "2026-12-05", 3)[0], "2026-12-04");
+    have.add("2026-12-04");
+    assert.equal(missingDays(have, "2026-12-06", 3)[0], "2026-12-06");
   });
   test("nothing missing", () => {
     assert.deepEqual(missingDays(new Set(["2026-12-14", "2026-12-13"]), "2026-12-14", 2), []);
+  });
+});
+
+describe("needsRetry", () => {
+  test("a day with failed requests is fetched again, at most MAX_ATTEMPTS times", () => {
+    assert.equal(needsRetry(null), false);
+    assert.equal(needsRetry({ missing: [] }), false);
+    assert.equal(needsRetry({ missing: ["EPWA dep"] }), true); // older meta without attempts
+    assert.equal(needsRetry({ missing: ["EPWA dep"], attempts: MAX_ATTEMPTS - 1 }), true);
+    assert.equal(needsRetry({ missing: ["EPWA dep"], attempts: MAX_ATTEMPTS }), false);
+  });
+});
+
+describe("AeroDataBox windows", () => {
+  const jobs = (ap, date) => createAeroDataBox({ API_MARKET_KEY: "x" }).jobs(ap, date).map((j) => j.label);
+  test("the Polish day in the airport's own time", () => {
+    assert.equal(localDateTime(Date.UTC(2026, 11, 16, 23, 0), "Europe/Warsaw"), "2026-12-17T00:00");
+    assert.deepEqual(jobs("EPWA", "2026-12-16"), ["EPWA 00:00-11:59", "EPWA 12:00-23:59"]);
+    assert.deepEqual(jobs("EGLL", "2026-12-16"), ["EGLL 23:00-10:59", "EGLL 11:00-22:59"]);
+    assert.deepEqual(jobs("LTFM", "2026-12-16"), ["LTFM 02:00-13:59", "LTFM 14:00-01:59"]);
+    assert.deepEqual(jobs("LGAV", "2026-07-01"), ["LGAV 01:00-12:59", "LGAV 13:00-00:59"]);
+  });
+  test("a 25-hour day takes three windows of at most 12 h", () => {
+    assert.deepEqual(jobs("EPWA", "2026-10-25"), ["EPWA 00:00-10:59", "EPWA 11:00-22:59", "EPWA 23:00-23:59"]);
   });
 });

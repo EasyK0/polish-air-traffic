@@ -66,7 +66,7 @@ node export.mjs --date=2026-11-03
 node export.mjs --source=aerodatabox --airports=EPWA,EPKK
 ```
 
-On macOS/Linux run `node export.mjs` and serve the folder with any static server, e.g. `python3 -m http.server 8000`.
+On macOS/Linux run `node export.mjs` and serve the folder with any static server bound to this computer, e.g. `python3 -m http.server 8000 --bind 127.0.0.1` (the folder holds `api_key.txt`).
 
 ## Automatic updates
 
