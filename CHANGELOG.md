@@ -4,6 +4,14 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
+- Old gaps are filled: without `--date` the export now takes the **oldest** missing day of the last 30, not the newest. With one run a day the newest-first order took the new "yesterday" every time, so a skipped day never came back (2026-11-30 and 2026-12-10 are still empty). Test for the skipped-run case.
+- Days saved with failed requests are fetched again: a day whose meta lists `missing` jobs counts as missing, up to 3 attempts in total (`attempts` in the meta file), so one airport that always fails cannot block the other days. A retry that brings fewer flights than the saved day keeps the saved day. A run where every request failed (source down, no credits) no longer saves an empty day. 2026-11-26 (75 failed requests) will be fetched again.
+- Second daily run at 13:45 UTC. It fills a day the morning run missed and stops at once, without using credits, when nothing is missing. The commit step pulls new commits on main before pushing.
+- AeroDataBox: each airport is asked for the Polish day in its own local time. Before, UK, Irish and Portuguese airports lost the first hour of the day and Turkish, Greek, Finnish and Romanian ones were shifted the other way. A 25-hour day (October clock change) takes three windows of at most 12 h.
+- `start.bat`: the map server listens only on this computer (`--bind 127.0.0.1`). The folder holds `api_key.txt`, and before, anyone on the same Wi-Fi could download it from `http://<your PC>:8000/api_key.txt`. The map opens the same way as before; it is no longer reachable from a phone on the same network.
+
 ## [1.3.1] - 2026-12-15
 
 - Days no longer go missing from the map. GitHub starts the daily export hours late, and the export always fetched "yesterday" counted from the moment it ran, so when two runs fell on the same Warsaw date a day was skipped (2026-11-30, 2026-12-10 and 2026-12-13 have no data). Without `--date` the export now fetches the newest day of the last 30 that has no file in `data/`, which is yesterday on a normal day and an older gap when yesterday is already there; when nothing is missing it does nothing. One day still takes about 3,600 of the 4,000 daily OpenSky credits, so missed days come back one run at a time. New `missingDays()` in `lib/common.mjs` with tests.

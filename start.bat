@@ -30,14 +30,16 @@ if /i "%~1"=="export" (
   node export.mjs --index-only
 )
 
-echo [2/2] Serwer http://localhost:8000 ...
+REM Serwer tylko dla tego komputera (--bind 127.0.0.1): w folderze jest api_key.txt,
+REM wiec nikt inny w tej samej sieci Wi-Fi nie moze go pobrac.
+echo [2/2] Serwer http://localhost:8000 (tylko ten komputer) ...
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8000 " ^| findstr "LISTENING"') do taskkill /f /pid %%P >nul 2>nul
 
 where python >nul 2>nul
 if errorlevel 1 (
-  start "Mapa lotow - serwer" /min cmd /c "py -m http.server 8000"
+  start "Mapa lotow - serwer" /min cmd /c "py -m http.server 8000 --bind 127.0.0.1"
 ) else (
-  start "Mapa lotow - serwer" /min cmd /c "python -m http.server 8000"
+  start "Mapa lotow - serwer" /min cmd /c "python -m http.server 8000 --bind 127.0.0.1"
 )
 timeout /t 2 /nobreak >nul
 start "" "http://localhost:8000/index.html"

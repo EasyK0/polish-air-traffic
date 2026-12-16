@@ -1,6 +1,17 @@
 // Źródło: AeroDataBox przez API.Market (wymaga aktywnej subskrypcji, np. darmowego planu Basic).
 // API pozwala pobrać maksymalnie 12 h na zapytanie, więc dzień to 2 okna na lotnisko.
-import { fetchJson } from "../lib/common.mjs";
+import { fetchJson, dayBoundsUnix, localDateTime } from "../lib/common.mjs";
+
+// AeroDataBox pyta o czas LOKALNY lotniska, a dzień liczymy w czasie polskim. Strefa wg dwóch
+// pierwszych liter kodu ICAO; reszta śledzonych lotnisk ma czas środkowoeuropejski.
+const TZ_BY_PREFIX = {
+  EG: "Europe/London", EI: "Europe/Dublin", LP: "Europe/Lisbon", GC: "Atlantic/Canary",
+  LT: "Europe/Istanbul", LG: "Europe/Athens", EF: "Europe/Helsinki", LR: "Europe/Bucharest",
+  LB: "Europe/Sofia", LC: "Asia/Nicosia", EV: "Europe/Riga", EY: "Europe/Vilnius", EE: "Europe/Tallinn",
+  UK: "Europe/Kyiv", LU: "Europe/Chisinau",
+};
+const AZORES = new Set(["LPPD", "LPLA", "LPHR", "LPPI", "LPSJ", "LPGR", "LPFL", "LPCR", "LPAZ"]);
+export const airportTz = (ap, fallback) => (AZORES.has(ap) ? "Atlantic/Azores" : TZ_BY_PREFIX[ap.slice(0, 2)] ?? fallback);
 
 const STORE = "aedbx", PRODUCT = "aerodatabox";
 
@@ -13,7 +24,7 @@ const unix = (ts) => {
 const bestTime = (mv) => mv?.runwayTime?.utc || mv?.revisedTime?.utc || mv?.scheduledTime?.utc || "";
 const icaoOf = (mv) => mv?.airport?.icao || "";
 
-export function createAeroDataBox(cfg) {
+export function createAeroDataBox(cfg, { tz = "Europe/Warsaw" } = {}) {
   const key = cfg.API_MARKET_KEY;
   if (!key) throw new Error("Brak API_MARKET_KEY w api_key.txt");
   const base = `${cfg.GATEWAY_BASE || "https://prod.api.market/api/v1"}/${STORE}/${PRODUCT}`;
@@ -57,7 +68,15 @@ export function createAeroDataBox(cfg) {
   return {
     name: "aerodatabox",
     jobs(ap, date) {
-      return [[`${date}T00:00`, `${date}T11:59`], [`${date}T12:00`, `${date}T23:59`]].map(([from, to]) => ({
+      // Polska doba przeliczona na czas lotniska, w oknach po najwyżej 12 h (doba zmiany czasu ma 23 albo 25 h).
+      const local = airportTz(ap, tz);
+      const { begin, end } = dayBoundsUnix(date, tz);
+      const windows = [];
+      for (let from = begin; from <= end; from += 12 * 3600) {
+        const to = Math.min(from + 12 * 3600 - 60, end);
+        windows.push([localDateTime(from * 1000, local), localDateTime(to * 1000, local)]);
+      }
+      return windows.map(([from, to]) => ({
         label: `${ap} ${from.slice(11)}-${to.slice(11)}`,
         run: async () => rowsFrom(await fetchJson(url(ap, from, to), { headers }), ap),
       }));
