@@ -6,6 +6,7 @@ import { fetchJson, dayBoundsUnix, HttpError } from "../lib/common.mjs";
 
 const TOKEN_URL = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token";
 const API = "https://opensky-network.org/api";
+const CREDITS = 30; // jedno zapytanie o lotnisko: polski dzień zahacza o dwa dni UTC
 
 export function createOpenSky(cfg, { tz }) {
   const id = cfg.OPENSKY_CLIENT_ID, secret = cfg.OPENSKY_CLIENT_SECRET;
@@ -51,6 +52,7 @@ export function createOpenSky(cfg, { tz }) {
 
   return {
     name: "opensky",
+    enoughFor: (n) => remaining === null || remaining >= n * CREDITS,
     quota: () => `OpenSky: ${requests} zapytań` + (remaining === null ? "" : `, zostało ${remaining} kredytów na dziś`),
     jobs(ap, date) {
       const { begin, end } = dayBoundsUnix(date, tz);

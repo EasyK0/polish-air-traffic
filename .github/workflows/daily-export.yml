@@ -62,7 +62,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
           if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
-          day=$(git diff --cached --name-only --diff-filter=AM | grep -oE 'flights_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json' | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          # zmienił się tylko plik meta (ponowna próba nic nie dała): grep nic nie znajdzie
+          day=$(git diff --cached --name-only --diff-filter=AM | grep -oE 'flights_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json' | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
           git commit -m "Dane: ${day:-$(jq -r '.days[0].date' data/index.json)}"
           # main mógł się zmienić w trakcie eksportu: dociągamy zmiany, żeby push się nie odbił
           git pull --rebase

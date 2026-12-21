@@ -1,0 +1,111 @@
+// Tests for export.mjs as a whole and for how index.html picks a day: a copy of the exporter in a
+// temporary folder, with OpenSky replaced by a stub. No network.
+// Run: node --test tests/*.test.mjs
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { toCsv } from "../lib/common.mjs";
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const DATE = "2026-11-24";
+const NOON = Date.UTC(2026, 10, 24, 11) / 1000;
+const flight = (airport, type = "departure", ts = NOON) =>
+  ({ type, airport, callsign: "X", icao24: "a", firstSeen: ts, lastSeen: ts, estDepartureAirport: airport, estArrivalAirport: "EGLL" });
+
+// Runs export.mjs with `data` as its data folder; every OpenSky answer has `flights` flights and
+// says `credits` are left.
+function run(data, args, { flights = 1, credits = 4000 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "export-"));
+  try {
+    for (const f of ["export.mjs", "lib", "sources"]) fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+    fs.mkdirSync(path.join(dir, "data"));
+    for (const [name, text] of Object.entries(data)) fs.writeFileSync(path.join(dir, "data", name), text);
+    const answer = JSON.stringify(Array.from({ length: flights }, () => ({ callsign: "X", icao24: "a", firstSeen: NOON, lastSeen: NOON })));
+    fs.writeFileSync(path.join(dir, "stub.mjs"), `globalThis.fetch = async (u) => String(u).includes("openid")
+      ? new Response('{"access_token":"x","expires_in":1800}')
+      : new Response(${JSON.stringify(answer)}, { headers: { "x-rate-limit-remaining": "${credits}" } });`);
+    const done = spawnSync(process.execPath, ["--import", pathToFileURL(path.join(dir, "stub.mjs")).href, "export.mjs", "--sleep=0", ...args],
+      { cwd: dir, encoding: "utf8", env: { ...process.env, OPENSKY_CLIENT_ID: "x", OPENSKY_CLIENT_SECRET: "x" } });
+    const files = {};
+    for (const f of fs.readdirSync(path.join(dir, "data"))) files[f] = fs.readFileSync(path.join(dir, "data", f), "utf8");
+    return { code: done.status, out: done.stdout + done.stderr, files };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const TRACKED = JSON.stringify({ PL: ["EPWA", "EPKK"] });
+
+describe("export.mjs", () => {
+  test("the list counts only the flights the map shows", () => {
+    const rows = [flight("EPWA"), flight("EPKK", "arrival"), flight("LKPR"), flight("EPWA", "departure", NOON - 86400)];
+    const { files } = run({ "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv(rows) }, ["--index-only"]);
+    assert.equal(JSON.parse(files["index.json"]).days[0].rows, 2);
+  });
+
+  test("a new export with fewer flights does not replace a day saved as CSV", () => {
+    const csv = toCsv(Array.from({ length: 10 }, () => flight("EPWA")));
+    const { code, files } = run({ "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: csv }, [`--date=${DATE}`]);
+    assert.equal(code, 2);
+    assert.equal(files[`flights_${DATE}.csv`], csv);
+    assert.equal(files[`flights_${DATE}.json`], undefined);
+  });
+
+  test("a new export with more flights replaces the CSV", () => {
+    const data = { "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv([flight("EPWA")]) };
+    const { code, files } = run(data, [`--date=${DATE}`]);
+    assert.equal(code, 0);
+    assert.equal(files[`flights_${DATE}.csv`], undefined);
+    assert.equal(JSON.parse(files[`flights_${DATE}.json`]).flights, 4);
+  });
+
+  test("too few credits for the whole day: stops after one request and saves nothing", () => {
+    const { code, out, files } = run({ "airports_tracked.json": TRACKED }, [`--date=${DATE}`], { credits: 60 });
+    assert.equal(code, 0);
+    assert.match(out, /kredyt/);
+    assert.deepEqual(Object.keys(files), ["airports_tracked.json"]);
+  });
+
+  test("a day marked as incomplete says so in index.json", () => {
+    const data = { "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv([flight("EPWA")]), [`flights_${DATE}.meta.json`]: '{"incomplete":true}' };
+    assert.equal(JSON.parse(run(data, ["--index-only"]).files["index.json"]).days[0].incomplete, true);
+  });
+});
+
+describe("index.html", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replaceAll("\r\n", "\n");
+  const cut = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
+
+  test("opens on the newest complete day, or the newest when none is complete", () => {
+    const newestComplete = new Function(`${cut("const newestComplete", "\n\n")}; return newestComplete;`)();
+    const day = (date, more) => ({ date, missing: [], ...more });
+    const partial = day("2026-12-18", { missing: ["EPWA odloty"] });
+    assert.equal(newestComplete([partial, day("2026-12-17", { incomplete: true }), day("2026-12-16")]).date, "2026-12-16");
+    assert.equal(newestComplete([partial]).date, "2026-12-18");
+  });
+
+  test("a slow answer for a day no longer chosen is ignored", async () => {
+    const free = {}, shown = [];
+    const chooseDay = new Function("loadDay", "render", "state", `
+      const setScale = () => {}, fillCountrySelect = () => {}, updateSubtitle = () => {}, updateNotes = () => {}, isActive = () => true;
+      const legend = null, location = { href: "http://x/" }, history = { replaceState() {} }, $ = () => ({}), esc = String;
+      ${cut("let dayAsked", "\nfunction updateNotes")}; return chooseDay;`)(
+      (day) => new Promise((done) => { free[day.date] = () => done({ flights: [], outside: 0 }); }),
+      () => shown.push(state.day.date),
+      globalThis.state = { days: [{ date: "a" }, { date: "b" }] });
+    const both = [chooseDay("a"), chooseDay("b")];
+    free.b(); await both[1]; free.a(); await both[0];
+    assert.deepEqual(shown, ["b"]);
+  });
+});
+
+describe("daily-export.yml", () => {
+  test("a commit with only a meta file changed does not stop the job", () => {
+    const yml = fs.readFileSync(path.join(ROOT, ".github/workflows/daily-export.yml"), "utf8");
+    assert.match(yml, /day=\$\(git diff .*\|\| true\)/);
+  });
+});
