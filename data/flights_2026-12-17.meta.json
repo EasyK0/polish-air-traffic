@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17",
+  "source": "opensky",
+  "exported": "2026-12-21T15:08:14.446Z",
+  "countries": [
+    "PL",
+    "AT",
+    "BE",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HU",
+    "IE",
+    "IT",
+    "NL",
+    "NO",
+    "PT",
+    "RO",
+    "SE",
+    "TR"
+  ],
+  "missing": [],
+  "attempts": 1
+}
