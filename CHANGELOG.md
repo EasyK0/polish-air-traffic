@@ -4,6 +4,15 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-22
+
+- The map opens on the newest **complete** day. On 2026-12-21 it opened on 2026-12-18 with 701 flights instead of about 25,000: the second run of the day started with too few OpenSky credits left. The export now checks the credits after the first request and stops without saving when they are not enough for the whole day; the next run takes that day.
+- A new export of an old CSV day keeps the CSV when it brings fewer flights (before, only `.json` days were protected).
+- The daily workflow no longer fails when a retry changed only the day's meta file.
+- 2026-11-10 to 2026-11-14 (52 to 114 flights) are marked as incomplete, with a note on the map.
+- Choosing another day while the last one is still loading shows the day chosen last.
+- The day list shows the same number of flights as the map, also for 2026-11-25 to 2026-12-07 (it counted airports that are no longer tracked). `data/index.json` gets the new numbers with the next daily export.
+
 ## [1.4.0] - 2026-12-16
 
 - Old gaps are filled: without `--date` the export now takes the **oldest** missing day of the last 30, not the newest. With one run a day the newest-first order took the new "yesterday" every time, so a skipped day never came back (2026-11-30 and 2026-12-10 are still empty). Test for the skipped-run case.

@@ -472,6 +472,7 @@ const I18N = {
     noFlights: "Brak lotów w wybranych godzinach.",
     noteOutside: "{n} lotów ma czas spoza tego dnia i zostało pominiętych.",
     noteMissing: "Brak części danych: {list}.",
+    noteIncomplete: "Dane z tego dnia są niepełne: źródło oddało tylko małą część lotów.",
     errColumn: "Brak kolumny {k} w {file}",
     errNoDays: "Brak zapisanych dni w data/index.json. Uruchom eksport: start.bat export",
     errFile: "Otwórz stronę przez serwer (start.bat), a nie bezpośrednio z pliku.",
@@ -501,6 +502,7 @@ const I18N = {
     noFlights: "No flights in the selected hours.",
     noteOutside: "{n} flights have a time outside this day and were skipped.",
     noteMissing: "Some data is missing: {list}.",
+    noteIncomplete: "The data for this day is incomplete: the source returned only a small part of the flights.",
     errColumn: "Missing column {k} in {file}",
     errNoDays: "No saved days in data/index.json. Run the export: start.bat export",
     errFile: "Open the page through a server (start.bat), not directly from the file.",
@@ -533,6 +535,9 @@ function applyStatic() {
   const lb = document.getElementById("langBtn");
   if (lb) lb.textContent = LANG === "pl" ? "EN" : "PL";
 }
+
+// Dzień na start: najnowszy pełny. Gdy eksport nie dokończył wczorajszego, lepszy jest przedwczorajszy.
+const newestComplete = (days) => days.find((d) => !d.missing?.length && !d.incomplete) || days[0];
 
 function fillDaySelect() {
   const sel = $("daySelect");
@@ -1084,11 +1089,14 @@ function togglePlay() {
   $("playBtn").setAttribute("aria-pressed", "true");
 }
 
+let dayAsked = null;
 async function chooseDay(date) {
   const day = state.days.find((d) => d.date === date);
   if (!day) return;
+  dayAsked = date;
   try {
     const data = await loadDay(day);
+    if (dayAsked !== date) return; // w międzyczasie wybrano inny dzień
     state.day = day; state.flights = data.flights; state.outside = data.outside;
     setScale(data.flights);
     const before = state.country;
@@ -1103,7 +1111,7 @@ async function chooseDay(date) {
     updateNotes();
     render();
   } catch (e) {
-    $("note").innerHTML = `<span class="error">${esc(e.message)}</span>`;
+    if (dayAsked === date) $("note").innerHTML = `<span class="error">${esc(e.message)}</span>`;
   }
 }
 
@@ -1115,6 +1123,7 @@ function updateNotes() {
   if (have.length < COUNTRY_CODES.filter((c) => countryAirports(c).length).length) {
     notes.push(have.length <= 8 ? t("noteOnlyCountries", { list: have.map(countryName).join(", ") }) : t("noteFewCountries", { n: have.length }));
   }
+  if (day.incomplete) notes.push(t("noteIncomplete"));
   if (day.missing?.length) notes.push(t("noteMissing", { list: day.missing.join(", ") }));
   if (day.note && LANG === "pl") notes.push(day.note);
   $("note").textContent = notes.join(" ");
@@ -1211,7 +1220,7 @@ async function init() {
     fillDaySelect();
     sel.disabled = false;
     const wanted = new URL(location.href).searchParams.get("day");
-    const first = state.days.some((d) => d.date === wanted) ? wanted : state.days[0].date;
+    const first = state.days.some((d) => d.date === wanted) ? wanted : newestComplete(state.days).date;
     sel.value = first;
     await chooseDay(first);
     fitToAirports();

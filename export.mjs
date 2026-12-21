@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, yesterday, missingDays, needsRetry, sleep, toCsv } from "./lib/common.mjs";
-import { trackedList, countriesOf } from "./lib/airports.mjs";
+import { trackedList, countriesOf, parseCsv } from "./lib/airports.mjs";
 import { aggregate } from "./lib/aggregate.mjs";
 import { createOpenSky } from "./sources/opensky.mjs";
 import { createAeroDataBox } from "./sources/aerodatabox.mjs";
@@ -32,6 +32,18 @@ const POLAND = ["EPWA", "EPMO", "EPKK", "EPGD", "EPWR", "EPKT", "EPPO", "EPSC", 
 function loadTracked() {
   const file = path.join(DATA, "airports_tracked.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { PL: POLAND };
+}
+
+// Ile lotów ma zapisany dzień (0, gdy go nie ma). W CSV liczymy tylko to, co pokaże mapa:
+// lotniska z listy i czas z tego dnia, tak jak w pliku zbiorczym.
+function savedFlights(date) {
+  const json = path.join(DATA, `flights_${date}.json`), csv = path.join(DATA, `flights_${date}.csv`);
+  if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, "utf8")).flights;
+  if (!fs.existsSync(csv)) return 0;
+  const [head, ...rows] = parseCsv(fs.readFileSync(csv, "utf8"));
+  const tracked = new Set(trackedList(loadTracked()));
+  const flights = rows.map((r) => Object.fromEntries(head.map((k, i) => [k, r[i]])));
+  return aggregate(flights.filter((f) => tracked.has(f.airport)), { date, tz: TZ }).flights;
 }
 
 function readMeta(date) {
@@ -55,13 +67,11 @@ function buildIndex() {
     if (!m) continue;
     // Dzień zapisany na oba sposoby (ponowny eksport starego dnia): wygrywa plik zbiorczy.
     if (m[2] === "csv" && fs.existsSync(path.join(DATA, `flights_${m[1]}.json`))) continue;
-    const rows = m[2] === "json"
-      ? JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8")).flights
-      : fs.readFileSync(path.join(DATA, f), "utf8").trim().split("\n").length - 1;
+    const rows = savedFlights(m[1]);
     let meta = {};
     const metaFile = path.join(DATA, `flights_${m[1]}.meta.json`);
     if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
-    days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, note: meta.note });
+    days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, note: meta.note, incomplete: meta.incomplete });
   }
   days.sort((a, b) => b.date.localeCompare(a.date));
   // --keep=N: zostaw tylko N najnowszych dni (żeby repo i demo nie rosły bez końca).
@@ -117,6 +127,7 @@ async function main() {
   const partial = path.join(DATA, `flights_${date}.partial.csv`);
   const rows = [];
   const failed = [];
+  let checked = false;
 
   const runJob = async (job) => {
     try {
@@ -134,10 +145,20 @@ async function main() {
     }
   };
 
+  let left = airports.reduce((n, ap) => n + source.jobs(ap, date).length, 0);
   for (const ap of airports) {
     console.log(`== ${ap}`);
     for (const job of source.jobs(ap, date)) {
       if (!(await runJob(job))) failed.push(job);
+      left--;
+      // Źródło podaje stan kredytów dopiero w odpowiedzi. Za mało na cały dzień (np. drugi przebieg
+      // tego samego dnia): kończymy od razu, zamiast zapisywać dzień z samymi pierwszymi lotniskami.
+      if (!checked && source.enoughFor?.(left) === false) {
+        console.warn(`\nZa mało kredytów na cały dzień ${date}: nic nie zapisano, spróbuje następny przebieg.`);
+        console.log(source.quota());
+        return;
+      }
+      checked = true;
       await sleep(pause);
     }
     fs.writeFileSync(partial, toCsv(rows)); // punkt kontrolny po każdym lotnisku
@@ -160,8 +181,8 @@ async function main() {
   const out = path.join(DATA, `flights_${date}.json`);
   // dzień zapisany wcześniej (z meta albo bez) to już jedna próba
   const prevMeta = readMeta(date);
-  const attempts = (prevMeta?.attempts ?? (fs.existsSync(out) ? 1 : 0)) + 1;
-  const prevFlights = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")).flights : 0;
+  const prevFlights = savedFlights(date);
+  const attempts = (prevMeta?.attempts ?? (prevFlights ? 1 : 0)) + 1;
   if (prevFlights > day.flights) {
     // Ponowna próba dała mniej lotów niż poprzedni zapis: zostawiamy stary, liczymy tylko próbę.
     fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ ...prevMeta, date, attempts }, null, 2));
