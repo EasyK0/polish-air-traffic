@@ -1,120 +1,12 @@
 {
-  "generated": "2026-12-21T21:54:19.703Z",
+  "generated": "2026-12-22T20:05:19.910Z",
   "days": [
     {
       "date": "2026-12-18",
       "file": "flights_2026-12-18.json",
-      "rows": 701,
+      "rows": 29652,
       "source": "opensky",
-      "missing": [
-        "EPPO przyloty",
-        "EPRZ odloty",
-        "EPRZ przyloty",
-        "EPSC odloty",
-        "EPSC przyloty",
-        "EPWA odloty",
-        "EPWA przyloty",
-        "EPWR odloty",
-        "EPWR przyloty",
-        "EPBY odloty",
-        "EPBY przyloty",
-        "EPRA odloty",
-        "EPRA przyloty",
-        "EPSY odloty",
-        "EPSY przyloty",
-        "EPZG odloty",
-        "EPZG przyloty",
-        "LOWW odloty",
-        "LOWW przyloty",
-        "EBBR odloty",
-        "EBBR przyloty",
-        "LSZH odloty",
-        "LSZH przyloty",
-        "LSGG odloty",
-        "LSGG przyloty",
-        "LKPR odloty",
-        "LKPR przyloty",
-        "EDDF odloty",
-        "EDDF przyloty",
-        "EDDM odloty",
-        "EDDM przyloty",
-        "EDDB odloty",
-        "EDDB przyloty",
-        "EDDL odloty",
-        "EDDL przyloty",
-        "EDDH odloty",
-        "EDDH przyloty",
-        "EKCH odloty",
-        "EKCH przyloty",
-        "LEMD odloty",
-        "LEMD przyloty",
-        "LEBL odloty",
-        "LEBL przyloty",
-        "LEPA odloty",
-        "LEPA przyloty",
-        "LEMG odloty",
-        "LEMG przyloty",
-        "LEAL odloty",
-        "LEAL przyloty",
-        "EFHK odloty",
-        "EFHK przyloty",
-        "LFPG odloty",
-        "LFPG przyloty",
-        "LFPO odloty",
-        "LFPO przyloty",
-        "LFMN odloty",
-        "LFMN przyloty",
-        "LFLL odloty",
-        "LFLL przyloty",
-        "EGLL odloty",
-        "EGLL przyloty",
-        "EGKK odloty",
-        "EGKK przyloty",
-        "EGCC odloty",
-        "EGCC przyloty",
-        "EGSS odloty",
-        "EGSS przyloty",
-        "EGGW odloty",
-        "EGGW przyloty",
-        "EGPH odloty",
-        "EGPH przyloty",
-        "EGBB odloty",
-        "EGBB przyloty",
-        "LGAV odloty",
-        "LGAV przyloty",
-        "LHBP odloty",
-        "LHBP przyloty",
-        "EIDW odloty",
-        "EIDW przyloty",
-        "LIRF odloty",
-        "LIRF przyloty",
-        "LIMC odloty",
-        "LIMC przyloty",
-        "LIME odloty",
-        "LIME przyloty",
-        "LIPZ odloty",
-        "LIPZ przyloty",
-        "LIRN odloty",
-        "LIRN przyloty",
-        "EHAM odloty",
-        "EHAM przyloty",
-        "ENGM odloty",
-        "ENGM przyloty",
-        "LPPT odloty",
-        "LPPT przyloty",
-        "LPPR odloty",
-        "LPPR przyloty",
-        "LROP odloty",
-        "LROP przyloty",
-        "ESSA odloty",
-        "ESSA przyloty",
-        "LTFM odloty",
-        "LTFM przyloty",
-        "LTFJ odloty",
-        "LTFJ przyloty",
-        "LTAI odloty",
-        "LTAI przyloty"
-      ],
+      "missing": [],
       "countries": [
         "PL",
         "AT",
@@ -442,7 +334,7 @@
     {
       "date": "2026-12-07",
       "file": "flights_2026-12-07.csv",
-      "rows": 5945,
+      "rows": 4516,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -458,7 +350,7 @@
     {
       "date": "2026-12-06",
       "file": "flights_2026-12-06.csv",
-      "rows": 5655,
+      "rows": 4407,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -474,7 +366,7 @@
     {
       "date": "2026-12-05",
       "file": "flights_2026-12-05.csv",
-      "rows": 4968,
+      "rows": 3775,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -490,7 +382,7 @@
     {
       "date": "2026-12-04",
       "file": "flights_2026-12-04.csv",
-      "rows": 6238,
+      "rows": 4663,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -506,7 +398,7 @@
     {
       "date": "2026-12-03",
       "file": "flights_2026-12-03.csv",
-      "rows": 5878,
+      "rows": 4367,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -522,7 +414,7 @@
     {
       "date": "2026-12-02",
       "file": "flights_2026-12-02.csv",
-      "rows": 5602,
+      "rows": 4140,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -538,7 +430,7 @@
     {
       "date": "2026-12-01",
       "file": "flights_2026-12-01.csv",
-      "rows": 5401,
+      "rows": 3965,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -584,7 +476,7 @@
     {
       "date": "2026-11-29",
       "file": "flights_2026-11-29.csv",
-      "rows": 5870,
+      "rows": 4481,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -600,7 +492,7 @@
     {
       "date": "2026-11-28",
       "file": "flights_2026-11-28.csv",
-      "rows": 5260,
+      "rows": 3911,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -616,7 +508,7 @@
     {
       "date": "2026-11-27",
       "file": "flights_2026-11-27.csv",
-      "rows": 6559,
+      "rows": 4877,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -662,7 +554,7 @@
     {
       "date": "2026-11-25",
       "file": "flights_2026-11-25.csv",
-      "rows": 5701,
+      "rows": 4134,
       "source": "opensky",
       "missing": [],
       "countries": [
@@ -750,35 +642,40 @@
       "file": "flights_2026-11-14.csv",
       "rows": 114,
       "source": "opensky",
-      "missing": []
+      "missing": [],
+      "incomplete": true
     },
     {
       "date": "2026-11-13",
       "file": "flights_2026-11-13.csv",
       "rows": 102,
       "source": "opensky",
-      "missing": []
+      "missing": [],
+      "incomplete": true
     },
     {
       "date": "2026-11-12",
       "file": "flights_2026-11-12.csv",
       "rows": 98,
       "source": "opensky",
-      "missing": []
+      "missing": [],
+      "incomplete": true
     },
     {
       "date": "2026-11-11",
       "file": "flights_2026-11-11.csv",
       "rows": 52,
       "source": "opensky",
-      "missing": []
+      "missing": [],
+      "incomplete": true
     },
     {
       "date": "2026-11-10",
       "file": "flights_2026-11-10.csv",
       "rows": 86,
       "source": "opensky",
-      "missing": []
+      "missing": [],
+      "incomplete": true
     },
     {
       "date": "2026-11-09",
