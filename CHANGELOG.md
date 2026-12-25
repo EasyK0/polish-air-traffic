@@ -4,6 +4,8 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 ## [Unreleased]
 
+- Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
+
 ## [1.4.1] - 2026-12-22
 
 - The map opens on the newest **complete** day. On 2026-12-21 it opened on 2026-12-18 with 701 flights instead of about 25,000: the second run of the day started with too few OpenSky credits left. The export now checks the credits after the first request and stops without saving when they are not enough for the whole day; the next run takes that day.
