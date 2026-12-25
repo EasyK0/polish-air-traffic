@@ -1141,7 +1141,13 @@ function applyTiles() {
   const v = isDark() ? "Dark" : "Light";
   const base = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
   const ref = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`;
-  if (tiles) { tiles.setUrl(base); labels.setUrl(ref); return; }
+  if (tiles) {
+    // Samo setUrl() odświeża kafelki dla ułamkowego przybliżenia (np. 4.5), a serwer zwraca wtedy inny kawałek świata.
+    // Ponowne dodanie warstwy zaokrągla przybliżenie tak jak przy starcie. Napisy na końcu, żeby były nad podkładem.
+    tiles.setUrl(base, true).remove().addTo(map);
+    labels.setUrl(ref, true).remove().addTo(map);
+    return;
+  }
   tiles = L.tileLayer(base, { attribution: "© Esri, HERE, Garmin, © OpenStreetMap", maxZoom: 16 }).addTo(map);
   labels = L.tileLayer(ref, { maxZoom: 16 }).addTo(map);
 }
