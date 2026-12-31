@@ -33,14 +33,14 @@ An interactive map of air traffic in Europe: all 15 Polish airports and the 45 b
 
 ```
 OpenSky REST API (OAuth2)  ─┐
-                            ├─>  export.mjs  ─>  data/flights_YYYY-MM-DD.csv  ─>  index.html (Leaflet)
+                            ├─>  export.mjs  ─>  data/flights_YYYY-MM-DD.json ─>  index.html (Leaflet)
 AeroDataBox (optional)     ─┘                    data/index.json (list of days)
 ```
 
 - `export.mjs` fetches the day's departures and arrivals for every airport listed in `data/airports_tracked.json` (2 requests per airport, 3,600 of the 4,000 daily credits of a free OpenSky account, which is why there are 60 airports and not several hundred) and writes a day summary `data/flights_YYYY-MM-DD.json` (airport → hour → direction → number of flights; older days are raw CSV, the map reads both). On the way it retries failed requests and refreshes `data/index.json`.
 - `sources/opensky.mjs`: OAuth2 client-credentials login with automatic token refresh and rate-limit handling (HTTP 429).
 - `sources/aerodatabox.mjs`: alternative source via API.Market (requires a subscription).
-- `index.html`: a static page (Leaflet, Leaflet.heat, no framework, no build step) that reads the CSV files from `data/`.
+- `index.html`: a static page (Leaflet, Leaflet.heat, no framework, no build step) that reads the saved days from `data/`.
 
 ## Running locally
 
@@ -70,14 +70,14 @@ On macOS/Linux run `node export.mjs` and serve the folder with any static server
 
 ## Automatic updates
 
-The [`.github/workflows/daily-export.yml`](.github/workflows/daily-export.yml) workflow runs every morning: it downloads the previous day from OpenSky, saves it in `data/` (keeping the last 60 days) and commits it, after which GitHub Pages refreshes the demo. It needs the repository secrets `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET`. A specific day can be fetched manually from the Actions tab (*Run workflow*).
+The [`.github/workflows/daily-export.yml`](.github/workflows/daily-export.yml) workflow runs twice a day: it looks for the oldest missing or incomplete day of the last 30 (usually yesterday), downloads it from OpenSky, saves it in `data/` (keeping the last 60 days) and commits it, after which GitHub Pages refreshes the demo. It needs the repository secrets `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET`. A specific day can be fetched manually from the Actions tab (*Run workflow*).
 
 ## Project structure
 
 | Path | Description |
 |---|---|
 | `index.html` | the app (map, sidebar, chart) |
-| `export.mjs` | flight export to CSV |
+| `export.mjs` | flight export to a day file (JSON) |
 | `sources/` | data sources: OpenSky, AeroDataBox |
 | `lib/common.mjs` | time-zone dates, HTTP with retries, CSV |
 | `lib/airports.mjs` | the list of Europe's biggest airports and the rules for picking airports from OurAirports |

@@ -33,14 +33,14 @@ Interaktywna mapa ruchu lotniczego w Europie: wszystkie 15 polskich lotnisk i 45
 
 ```
 OpenSky REST API (OAuth2)  ─┐
-                            ├─>  export.mjs  ─>  data/flights_YYYY-MM-DD.csv  ─>  index.html (Leaflet)
+                            ├─>  export.mjs  ─>  data/flights_YYYY-MM-DD.json ─>  index.html (Leaflet)
 AeroDataBox (opcjonalnie)  ─┘                    data/index.json (lista dni)
 ```
 
 - `export.mjs` pobiera odloty i przyloty z wybranego dnia dla każdego lotniska z listy `data/airports_tracked.json` (2 zapytania na lotnisko, razem 3600 z 4000 dziennych kredytów darmowego konta OpenSky, dlatego lotnisk jest 60, a nie kilkaset) i zapisuje zbiorczy plik dnia `data/flights_RRRR-MM-DD.json` (lotnisko → godzina → kierunek → liczba lotów; starsze dni to surowy CSV, mapa czyta oba formaty). Po drodze ponawia nieudane zapytania i odświeża `data/index.json`.
 - `sources/opensky.mjs`: logowanie OAuth2 (client credentials) z automatycznym odświeżaniem tokenu i obsługą limitów (HTTP 429).
 - `sources/aerodatabox.mjs`: alternatywne źródło przez API.Market (wymaga subskrypcji).
-- `index.html`: statyczna strona (Leaflet, Leaflet.heat, bez frameworka i bez kroku budowania), czyta CSV z folderu `data/`.
+- `index.html`: statyczna strona (Leaflet, Leaflet.heat, bez frameworka i bez kroku budowania), czyta zapisane dni z folderu `data/`.
 
 ## Uruchomienie lokalne
 
@@ -66,16 +66,18 @@ node export.mjs --date=2026-11-03
 node export.mjs --source=aerodatabox --airports=EPWA,EPKK
 ```
 
+Na macOS/Linux uruchom `node export.mjs`, a folder udostępnij dowolnym serwerem statycznym dostępnym tylko z tego komputera, np. `python3 -m http.server 8000 --bind 127.0.0.1` (w folderze jest `api_key.txt`).
+
 ## Automatyczna aktualizacja
 
-Workflow [`.github/workflows/daily-export.yml`](.github/workflows/daily-export.yml) codziennie rano pobiera poprzedni dzień z OpenSky, zapisuje go w `data/` (trzyma 60 ostatnich dni) i commituje. GitHub Pages odświeża wtedy demo. Wymaga sekretów repozytorium `OPENSKY_CLIENT_ID` i `OPENSKY_CLIENT_SECRET`. Konkretny dzień można pobrać ręcznie z zakładki Actions (*Run workflow*).
+Workflow [`.github/workflows/daily-export.yml`](.github/workflows/daily-export.yml) dwa razy dziennie szuka najstarszego brakującego lub niepełnego dnia z ostatnich 30 (zwykle to wczoraj), pobiera go z OpenSky, zapisuje w `data/` (trzyma 60 ostatnich dni) i commituje. GitHub Pages odświeża wtedy demo. Wymaga sekretów repozytorium `OPENSKY_CLIENT_ID` i `OPENSKY_CLIENT_SECRET`. Konkretny dzień można pobrać ręcznie z zakładki Actions (*Run workflow*).
 
 ## Struktura
 
 | Ścieżka | Opis |
 |---|---|
 | `index.html` | aplikacja (mapa, panel, wykres) |
-| `export.mjs` | eksport lotów do CSV |
+| `export.mjs` | eksport lotów do pliku dnia (JSON) |
 | `sources/` | źródła danych: OpenSky, AeroDataBox |
 | `lib/common.mjs` | daty w strefie czasowej, HTTP z ponawianiem, CSV |
 | `lib/airports.mjs` | lista największych lotnisk Europy i reguły wyboru lotnisk z bazy OurAirports |
