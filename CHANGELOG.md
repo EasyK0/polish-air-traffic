@@ -6,6 +6,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 - Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
 - Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are in English. The page keeps its Polish and English texts, and the program does the same as before.
+- After a break the map is up to date again with the first export. Without `--date` the export now takes **yesterday** first and an older missing day only when yesterday is complete and the OpenSky credits are enough. Since 1.4.0 it took the oldest missing day; one day of flights uses 3,600 of the 4,000 daily credits, so after a two-week break the map would have stayed about two weeks behind. With a free account an old gap is therefore filled only on a day with credits left over. New tests simulate a two-week break.
 
 ## [1.4.1] - 2026-12-22
 

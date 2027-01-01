@@ -1,5 +1,5 @@
-# Fetches flights from OpenSky every day and adds them to data/: the oldest missing or incomplete
-# day of the last 30, usually yesterday (GitHub starts the job with a long delay).
+# Fetches one day of flights from OpenSky and adds it to data/: yesterday, or the newest older gap of
+# the last 30 days when yesterday is complete.
 # After the push GitHub Pages refreshes the demo by itself.
 #
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
@@ -10,13 +10,13 @@ on:
   schedule:
     # 06:15 UTC = 07:15 / 08:15 in Poland; OpenSky processes the previous day at night.
     - cron: "15 6 * * *"
-    # Second run: fills a day that was missed or saved with gaps. When nothing is missing, it ends
-    # at once and uses no credits.
+    # Second run: takes yesterday when the first run missed it or saved it with gaps, else an older
+    # gap if the credits allow it. When nothing is missing, it ends at once and uses no credits.
     - cron: "45 13 * * *"
   workflow_dispatch:
     inputs:
       date:
-        description: "Day to fetch (YYYY-MM-DD), empty = the oldest missing one"
+        description: "Day to fetch (YYYY-MM-DD), empty = yesterday, or the newest gap when yesterday is complete"
         required: false
 
 permissions:

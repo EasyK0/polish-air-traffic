@@ -17,8 +17,8 @@ const flight = (airport, type = "departure", ts = NOON) =>
   ({ type, airport, callsign: "X", icao24: "a", firstSeen: ts, lastSeen: ts, estDepartureAirport: airport, estArrivalAirport: "EGLL" });
 
 // Runs export.mjs with `data` as its data folder; every OpenSky answer has `flights` flights and
-// says `credits` are left.
-function run(data, args, { flights = 1, credits = 4000 } = {}) {
+// says `credits` are left. `now` (ms) sets the clock that decides which day is yesterday.
+function run(data, args, { flights = 1, credits = 4000, now } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "export-"));
   try {
     for (const f of ["export.mjs", "lib", "sources"]) fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
@@ -27,7 +27,8 @@ function run(data, args, { flights = 1, credits = 4000 } = {}) {
     const answer = JSON.stringify(Array.from({ length: flights }, () => ({ callsign: "X", icao24: "a", firstSeen: NOON, lastSeen: NOON })));
     fs.writeFileSync(path.join(dir, "stub.mjs"), `globalThis.fetch = async (u) => String(u).includes("openid")
       ? new Response('{"access_token":"x","expires_in":1800}')
-      : new Response(${JSON.stringify(answer)}, { headers: { "x-rate-limit-remaining": "${credits}" } });`);
+      : new Response(${JSON.stringify(answer)}, { headers: { "x-rate-limit-remaining": "${credits}" } });
+      ${now ? `Date.now = () => ${now};` : ""}`);
     const done = spawnSync(process.execPath, ["--import", pathToFileURL(path.join(dir, "stub.mjs")).href, "export.mjs", "--sleep=0", ...args],
       { cwd: dir, encoding: "utf8", env: { ...process.env, OPENSKY_CLIENT_ID: "x", OPENSKY_CLIENT_SECRET: "x" } });
     const files = {};
@@ -68,6 +69,24 @@ describe("export.mjs", () => {
     assert.equal(code, 0);
     assert.match(out, /kredyt/);
     assert.deepEqual(Object.keys(files), ["airports_tracked.json"]);
+  });
+
+  test("after a two-week gap: yesterday first, an older day only when yesterday is complete and the credits are enough", () => {
+    const now = Date.UTC(2026, 10, 25, 8); // the last saved day is 2026-11-10, so 14 days are missing
+    const days = (files) => Object.keys(files).filter((f) => /^flights_[\d-]+\.json$/.test(f)).map((f) => f.slice(8, 18)).sort();
+    const old = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 10, 10 - i)).toISOString().slice(0, 10));
+    const saved = { "airports_tracked.json": TRACKED, ...Object.fromEntries(old.map((d) => [`flights_${d}.json`, '{"flights":4}'])) };
+
+    const first = run(saved, [], { now }).files;
+    assert.deepEqual(days(first).slice(-2), ["2026-11-10", "2026-11-24"]);
+
+    assert.deepEqual(days(run(first, [], { now, credits: 60 }).files), days(first));
+    assert.deepEqual(days(run(first, [], { now }).files).slice(-3), ["2026-11-10", "2026-11-23", "2026-11-24"]);
+
+    const incomplete = { ...first, [`flights_${DATE}.meta.json`]: '{"missing":["EPWA"],"attempts":1}' };
+    const retried = run(incomplete, [], { now }).files;
+    assert.deepEqual(days(retried), days(first));
+    assert.equal(JSON.parse(retried[`flights_${DATE}.meta.json`]).attempts, 2);
   });
 
   test("a day marked as incomplete says so in index.json", () => {
