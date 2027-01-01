@@ -6,7 +6,7 @@ REM ==========================================================
 REM Flight map
 REM   start.bat           - only the map (the days saved in the folder data\)
 REM   start.bat export    - first run export.mjs, then open the map
-REM   start.bat export --date=2026-11-03 --source=opensky
+REM For options such as --date=2026-11-03 run node export.mjs itself: a .bat file splits them at "=".
 REM API keys: api_key.txt (template: api_key.template.txt)
 REM ==========================================================
 
