@@ -67,7 +67,6 @@ AeroDataBox (optional)     ─┘                    data/index.json (list of da
 | [`tools/build_airports.mjs`](tools/build_airports.mjs) | builds `data/airports_coords.json` and `data/airports_tracked.json` from OurAirports |
 | [`data/`](data) | the saved days and the airport lists |
 | [`start.bat`](start.bat) | start with one click (Windows) |
-| [`docs/plan-world.md`](docs/plan-world.md) | plan from November 2026 for more countries, with the measured result of another OpenSky endpoint ([Polish version](docs/plan-swiat.md)) |
 
 ## Installation
 

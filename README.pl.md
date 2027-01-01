@@ -67,7 +67,6 @@ AeroDataBox (opcjonalnie)  ─┘                    data/index.json (lista dni)
 | [`tools/build_airports.mjs`](tools/build_airports.mjs) | buduje `data/airports_coords.json` i `data/airports_tracked.json` z bazy OurAirports |
 | [`data/`](data) | zapisane dni i listy lotnisk |
 | [`start.bat`](start.bat) | uruchomienie jednym kliknięciem (Windows) |
-| [`docs/plan-swiat.md`](docs/plan-swiat.md) | plan z listopada 2026 na kolejne kraje, ze zmierzonym wynikiem innego endpointu OpenSky ([wersja angielska](docs/plan-world.md)) |
 
 ## Instalacja
 
