@@ -10,6 +10,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 - The total for a day is called what it is: **movements (departures + arrivals)**, in Polish "operacje (odloty + przyloty)", next to the map and in the day list. Before, it was called "all flights", but a flight between two airports of the list is in the data twice, as a departure and as an arrival: of the 29,652 movements on 2026-12-18 about half are to or from another airport on the list. The numbers and the data files are the same as before. The day list uses short month names, so that the text fits.
 - The page shows "Data up to <date>" below the day list when the newest saved day is more than 3 days old.
 - The scheduled export is paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest saved day is 2026-12-18.
+- The English README is now `README.md`, the Polish one is `README.pl.md`.
 
 ## [1.4.1] - 2026-12-22
 
