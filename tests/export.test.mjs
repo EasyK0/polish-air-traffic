@@ -107,6 +107,27 @@ describe("index.html", () => {
     assert.equal(newestComplete([partial]).date, "2026-12-18");
   });
 
+  // The day list in both languages, with the day summary's number of departures + arrivals.
+  const dayList = (lang, days) => {
+    const els = {};
+    new Function("$", "state", `const LANG = "${lang}", esc = String;
+      ${cut("const fmt =", "\n")} ${cut("const I18N =", "\nlet LANG")} ${cut("const LOCALE", "\nconst depArrHtml")}
+      ${cut("function plural", "\n\n")} ${cut("const dayName", "\n")} ${cut("function fillDaySelect", "\n\n")} fillDaySelect();`)(
+      (id) => (els[id] ??= {}), { days });
+    return els.daySelect.innerHTML.replace(/\s/g, " ");
+  };
+
+  test("departures + arrivals are called movements, not flights", () => {
+    // A flight between two airports of the list is in the data twice: as a departure and as an arrival.
+    const days = [{ date: "2026-12-18", rows: 29652 }];
+    assert.match(dayList("en", days), /· 29,652 movements</);
+    assert.match(dayList("pl", days), /· 29 652 operacje</);
+    const kpi = /id="kTotal">.*?data-i18n="(\w+)"/.exec(html);
+    const I18N = new Function(`${cut("const I18N =", "\nlet LANG")} return I18N;`)();
+    assert.equal(I18N.en[kpi[1]].replace(/\s/g, " "), "movements (departures + arrivals)");
+    assert.equal(I18N.pl[kpi[1]].replace(/\s/g, " "), "operacje (odloty + przyloty)");
+  });
+
   test("a slow answer for a day no longer chosen is ignored", async () => {
     const free = {}, shown = [];
     const chooseDay = new Function("loadDay", "render", "state", `

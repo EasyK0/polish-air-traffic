@@ -120,7 +120,7 @@ button { font: inherit; }
 
 /* ---------- KPI ---------- */
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.kpi { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 10px; }
 .kpi .v { font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpi .l { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
@@ -278,7 +278,7 @@ button { font: inherit; }
   </div>
 
   <div class="kpis" aria-live="polite">
-    <div class="kpi"><div class="v" id="kTotal">–</div><div class="l" data-i18n="allFlights">wszystkie loty</div></div>
+    <div class="kpi"><div class="v" id="kTotal">–</div><div class="l" data-i18n="movements">operacje (odloty&nbsp;+&nbsp;przyloty)</div></div>
     <div class="kpi"><div class="v" id="kRoutes">–</div><div class="l" data-i18n="destinations">kierunków</div></div>
     <div class="kpi"><div class="v" id="kDep">–</div><div class="l"><span class="dot dep"></span><span data-i18n="departures">odloty</span></div></div>
     <div class="kpi"><div class="v" id="kArr">–</div><div class="l"><span class="dot arr"></span><span data-i18n="arrivals">przyloty</span></div></div>
@@ -453,11 +453,11 @@ const I18N = {
     title: "Mapa lotów", polishTime: "czas polski", country: "Kraj",
     allCountries: "Cała Europa",
     noCivil: "brak lotów cywilnych", noData: "brak danych z tego dnia",
-    airportForms: ["lotnisko", "lotniska", "lotnisk"],
+    airportForms: ["lotnisko", "lotniska", "lotnisk"], movementForms: ["operacja", "operacje", "operacji"],
     showAll: "Pokaż wszystkie ({n})", showTop: "Pokaż tylko największe",
     noteOnlyCountries: "Z tego dnia są dane tylko dla: {list}.", noteFewCountries: "Z tego dnia są dane tylko dla {n} krajów.",
     langAria: "Switch to English", theme: "Zmień motyw", themeAria: "Zmień motyw jasny/ciemny",
-    day: "Dzień", loading: "ładowanie…", allFlights: "wszystkie loty", destinations: "kierunków",
+    day: "Dzień", loading: "ładowanie…", movements: "operacje (odloty\u00a0+\u00a0przyloty)", destinations: "kierunków",
     departures: "odloty", arrivals: "przyloty", perHour: "Loty na godzinę",
     histAria: "Wybór godzin: przeciągnij po wykresie albo użyj strzałek (Shift + strzałki rozszerza zakres)",
     hint: "Przeciągnij po wykresie, aby zaznaczyć godziny. Kliknij słupek, aby wybrać jedną.",
@@ -483,11 +483,11 @@ const I18N = {
     title: "Air Traffic Map", polishTime: "Polish time", country: "Country",
     allCountries: "All of Europe",
     noCivil: "no civilian flights", noData: "no data for this day",
-    airportForms: ["airport", "airports", "airports"],
+    airportForms: ["airport", "airports", "airports"], movementForms: ["movement", "movements", "movements"],
     showAll: "Show all ({n})", showTop: "Show the busiest only",
     noteOnlyCountries: "This day has data only for: {list}.", noteFewCountries: "This day has data for {n} countries only.",
     langAria: "Przełącz na polski", theme: "Change theme", themeAria: "Toggle light/dark theme",
-    day: "Day", loading: "loading…", allFlights: "all flights", destinations: "destinations",
+    day: "Day", loading: "loading…", movements: "movements (departures\u00a0+\u00a0arrivals)", destinations: "destinations",
     departures: "departures", arrivals: "arrivals", perHour: "Flights per hour",
     histAria: "Hour selection: drag across the chart or use arrow keys (Shift + arrows extends the range)",
     hint: "Drag across the chart to select hours. Click a bar to pick a single hour.",
@@ -542,7 +542,9 @@ const newestComplete = (days) => days.find((d) => !d.missing?.length && !d.incom
 function fillDaySelect() {
   const sel = $("daySelect");
   const cur = sel.value;
-  sel.innerHTML = state.days.map((d) => `<option value="${esc(d.date)}">${esc(dayName(d.date))} · ${fmt(Number(d.rows) || 0)} ${t("flightsWord")}</option>`).join("");
+  // A flight between two airports of the list is in the data twice, as a departure and as an arrival,
+  // so the sum for a day is the number of movements, not of flights.
+  sel.innerHTML = state.days.map((d) => `<option value="${esc(d.date)}">${esc(dayName(d.date))} · ${fmt(Number(d.rows) || 0)} ${plural(Number(d.rows) || 0, I18N[LANG].movementForms)}</option>`).join("");
   if (cur && state.days.some((d) => d.date === cur)) sel.value = cur;
 }
 
@@ -707,7 +709,7 @@ function airportLabel(icao, short = false) {
   return `${city} (${c[2] || icao})`;
 }
 
-const dayName = (date) => new Intl.DateTimeFormat(LOCALE(), { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+const dayName = (date) => new Intl.DateTimeFormat(LOCALE(), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 
 // ---------- data ----------
 async function fetchJSON(url) {
