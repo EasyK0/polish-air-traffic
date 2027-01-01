@@ -1,16 +1,16 @@
-# Klucze API - nigdy do repo
+# API keys, never in the repo
 api_key.txt
 .env
 
-# Pliki tymczasowe eksportu
+# Temporary files of the export
 data/*.partial.csv
 *_checkpoint_*.csv
 
-# Stare pliki sprzed przebudowy
+# Old files from before the rewrite
 current_csv.txt
 flights_latest.csv
 
 node_modules/
 
-# Lokalne
+# Local
 data/archiwum/

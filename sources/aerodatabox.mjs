@@ -1,9 +1,9 @@
-// Źródło: AeroDataBox przez API.Market (wymaga aktywnej subskrypcji, np. darmowego planu Basic).
-// API pozwala pobrać maksymalnie 12 h na zapytanie, więc dzień to 2 okna na lotnisko.
+// Source: AeroDataBox through API.Market (needs an active subscription, e.g. the free Basic plan).
+// The API returns at most 12 h per request, so a day is 2 windows per airport.
 import { fetchJson, dayBoundsUnix, localDateTime } from "../lib/common.mjs";
 
-// AeroDataBox pyta o czas LOKALNY lotniska, a dzień liczymy w czasie polskim. Strefa wg dwóch
-// pierwszych liter kodu ICAO; reszta śledzonych lotnisk ma czas środkowoeuropejski.
+// AeroDataBox expects the LOCAL time of the airport, while the day is counted in Polish time. The time
+// zone follows the first two letters of the ICAO code; the other tracked airports use Central European Time.
 const TZ_BY_PREFIX = {
   EG: "Europe/London", EI: "Europe/Dublin", LP: "Europe/Lisbon", GC: "Atlantic/Canary",
   LT: "Europe/Istanbul", LG: "Europe/Athens", EF: "Europe/Helsinki", LR: "Europe/Bucharest",
@@ -20,7 +20,7 @@ const unix = (ts) => {
   const n = Math.floor(new Date(ts.replace(" ", "T")).getTime() / 1000);
   return Number.isFinite(n) ? n : "";
 };
-// Najlepszy znany czas ruchu: rzeczywisty (runway) -> zmieniony (revised) -> planowy.
+// The best known time of a movement: actual (runway) -> revised -> scheduled.
 const bestTime = (mv) => mv?.runwayTime?.utc || mv?.revisedTime?.utc || mv?.scheduledTime?.utc || "";
 const icaoOf = (mv) => mv?.airport?.icao || "";
 
@@ -41,10 +41,10 @@ export function createAeroDataBox(cfg, { tz = "Europe/Warsaw" } = {}) {
     const out = [];
     const seen = new Set();
     const add = (f, type) => {
-      // Rejs w kodzie współdzielonym (codeshare) to ten sam samolot pod innym numerem: pomijamy.
+      // A codeshare flight is the same aircraft under another number: skip it.
       if (f.codeshareStatus === "IsCodeshared") return;
       const dep = f.departure, arr = f.arrival;
-      // Odlot liczymy w chwili odlotu z naszego lotniska, przylot w chwili lądowania u nas.
+      // A departure counts when it leaves our airport, an arrival when it lands there.
       const depT = unix(bestTime(dep)), arrT = unix(bestTime(arr));
       const row = {
         type, airport: ap, callsign: f.number || f.callSign || "", icao24: f.aircraft?.modeS || "",
@@ -54,7 +54,7 @@ export function createAeroDataBox(cfg, { tz = "Europe/Warsaw" } = {}) {
       };
       if ((type === "departure" && !depT) || (type === "arrival" && !arrT)) return;
       const k = [type, row.firstSeen, row.lastSeen, row.estDepartureAirport, row.estArrivalAirport].join("|");
-      if (seen.has(k)) return; // drugi numer tego samego rejsu
+      if (seen.has(k)) return; // a second number of the same flight
       seen.add(k);
       out.push(row);
     };
@@ -68,7 +68,7 @@ export function createAeroDataBox(cfg, { tz = "Europe/Warsaw" } = {}) {
   return {
     name: "aerodatabox",
     jobs(ap, date) {
-      // Polska doba przeliczona na czas lotniska, w oknach po najwyżej 12 h (doba zmiany czasu ma 23 albo 25 h).
+      // The Polish day in the airport's time, in windows of at most 12 h (a clock-change day has 23 or 25 h).
       const local = airportTz(ap, tz);
       const { begin, end } = dayBoundsUnix(date, tz);
       const windows = [];

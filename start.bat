@@ -3,11 +3,11 @@ setlocal
 cd /d "%~dp0"
 
 REM ==========================================================
-REM Mapa lotow
-REM   start.bat           - sama mapa (zapisane dni z folderu data\)
-REM   start.bat export    - najpierw pobierz wczorajszy dzien, potem mapa
+REM Flight map
+REM   start.bat           - only the map (the days saved in the folder data\)
+REM   start.bat export    - first run export.mjs, then open the map
 REM   start.bat export --date=2026-11-03 --source=opensky
-REM Klucze API: api_key.txt (wzor: api_key.template.txt)
+REM API keys: api_key.txt (template: api_key.template.txt)
 REM ==========================================================
 
 where node >nul 2>nul
@@ -30,8 +30,8 @@ if /i "%~1"=="export" (
   node export.mjs --index-only
 )
 
-REM Serwer tylko dla tego komputera (--bind 127.0.0.1): w folderze jest api_key.txt,
-REM wiec nikt inny w tej samej sieci Wi-Fi nie moze go pobrac.
+REM The server is for this computer only (--bind 127.0.0.1): the folder holds api_key.txt,
+REM so nobody else on the same Wi-Fi network can download it.
 echo [2/2] Serwer http://localhost:8000 (tylko ten komputer) ...
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8000 " ^| findstr "LISTENING"') do taskkill /f /pid %%P >nul 2>nul
 
