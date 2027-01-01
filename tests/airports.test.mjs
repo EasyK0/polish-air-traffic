@@ -46,10 +46,10 @@ describe("readAirports", () => {
     assert.ok(airports.every((a) => /^[A-Z]{4}$/.test(a.icao)));
   });
 
-  test("keeps country, region, scheduled service and rounds coordinates to 4 places", () => {
+  test("keeps country, scheduled service and rounds coordinates to 4 places", () => {
     assert.deepEqual(
       { ...byIcao.EPWA },
-      { icao: "EPWA", rank: 3, type: "large_airport", lat: 52.1657, lon: 20.9671, iata: "WAW", name: "Warsaw Chopin Airport", city: "Warsaw", country: "PL", region: "PL-MZ", scheduled: true },
+      { icao: "EPWA", rank: 3, type: "large_airport", lat: 52.1657, lon: 20.9671, iata: "WAW", name: "Warsaw Chopin Airport", city: "Warsaw", country: "PL", scheduled: true },
     );
   });
 

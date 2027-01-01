@@ -35,9 +35,9 @@ describe("Warsaw dates", () => {
       const { begin, end } = dayBoundsUnix(d, TZ);
       return (end + 1 - begin) / 3600;
     };
-    assert.equal(hours("2026-11-12", TZ), 24);
-    assert.equal(hours("2026-03-29", TZ), 23);
-    assert.equal(hours("2026-10-25", TZ), 25);
+    assert.equal(hours("2026-11-12"), 24);
+    assert.equal(hours("2026-03-29"), 23);
+    assert.equal(hours("2026-10-25"), 25);
   });
 
   test("day bounds across a month and year end", () => {

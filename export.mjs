@@ -60,7 +60,7 @@ function buildIndex() {
     const m = /^flights_(\d{4}-\d{2}-\d{2})\.json$/.exec(f);
     if (!m) continue;
     const rows = savedFlights(m[1]);
-    let meta = {};
+    let meta = {}; // not readMeta(): a damaged file stops the run here instead of losing its notes in the list
     const metaFile = path.join(DATA, `flights_${m[1]}.meta.json`);
     if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
     days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, incomplete: meta.incomplete });
