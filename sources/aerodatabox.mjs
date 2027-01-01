@@ -1,5 +1,5 @@
 // Source: AeroDataBox through API.Market (needs an active subscription, e.g. the free Basic plan).
-// The API returns at most 12 h per request, so a day is 2 windows per airport.
+// The API returns at most 12 h per request, so a day is 2 windows per airport (3 on the day with 25 hours).
 import { fetchJson, dayBoundsUnix, localDateTime } from "../lib/common.mjs";
 
 // AeroDataBox expects the LOCAL time of the airport, while the day is counted in Polish time. The time

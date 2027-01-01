@@ -399,8 +399,7 @@ function buildAirports(tracked, coords) {
 }
 
 // Traffic thresholds: FLIGHTS PER HOUR (average over the selected hours), not the total.
-// The total grew with the number of selected hours, so for the whole day Warsaw (~450), Kraków (~200)
-// and Gdańsk (~130) were always red.
+// A total grows with the number of selected hours, so over a whole day too many airports would be red.
 // The top of the scale is NOT hard-coded: setScale() computes it from the data of the loaded day
 // (1.3 × the 99th percentile of flights per hour per airport). For Poland it is about 40-46 flights/h
 // (Warsaw usually has ~24/h, at most ~40), and with data from the whole world the top moves up by
@@ -646,7 +645,7 @@ const inWindow = (h) => state.from <= state.to ? h >= state.from && h <= state.t
 // One scale for the heatmap and the badges: flights per hour -> t (0..1) on a logarithmic scale,
 // the top = 1. Within a day the same traffic always has the same colour, no matter how many hours
 // are selected (the top is computed from the whole day, not from the selected hours, so 20 flights
-// at night do not glow red, as they did when the scale followed the current maximum).
+// at night do not glow red).
 let SCALE_MAX = 45;
 let STOP_POS = [];
 const tOf = (n) => (n <= 0 ? 0 : Math.min(1, Math.log1p(n) / Math.log1p(SCALE_MAX)));

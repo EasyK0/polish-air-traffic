@@ -7,3 +7,5 @@ OPENSKY_CLIENT_SECRET=
 
 # AeroDataBox through API.Market (optional, needs an active subscription)
 API_MARKET_KEY=
+# Only if the API.Market address changes (default: https://prod.api.market/api/v1)
+# GATEWAY_BASE=

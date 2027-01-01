@@ -25,8 +25,8 @@ import { createAeroDataBox } from "./sources/aerodatabox.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, "data");
-const TZ = "Europe/Warsaw";
 // The day is the Polish day for every country, so that the hours on the map are shared.
+const TZ = "Europe/Warsaw";
 const POLAND = ["EPWA", "EPMO", "EPKK", "EPGD", "EPWR", "EPKT", "EPPO", "EPSC", "EPRZ", "EPLB", "EPBY", "EPZG", "EPSY", "EPLL", "EPRA"];
 
 // Tracked airports by country (built by tools/build_airports.mjs). Without the file: Poland only.
