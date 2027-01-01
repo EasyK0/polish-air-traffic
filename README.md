@@ -8,8 +8,6 @@ A web map that shows how busy European airports are: the 15 Polish airports with
 
 The data source, the [OpenSky Network](https://opensky-network.org), answers with long lists of single flights, one airport at a time. This project turns the lists of a whole day into one picture: which airports are busy, at which hours, and where the flights go.
 
-Originally built as a university project for the **Information Visualization** course, then extended.
-
 **[Live demo](https://easyk0.github.io/polish-air-traffic/?lang=en)**
 
 ![The map of Europe in the light theme, 18 December 2026](docs/screenshot.png)
@@ -51,7 +49,7 @@ AeroDataBox (optional)     ─┘                    data/index.json (list of da
 ```
 
 - **Requests:** [`export.mjs`](export.mjs) asks for the departures and arrivals of one day for every airport in [`data/airports_tracked.json`](data/airports_tracked.json). That is 2 requests per airport and 3,600 of the 4,000 daily credits of a free OpenSky account, which is why there are 60 airports and not several hundred.
-- **Day summary:** the raw rows of one day would take about 2 MB, so [`lib/aggregate.mjs`](lib/aggregate.mjs) adds them up to a file of about 200 KB: airport → direction → hour → other airport → number of flights. Older days are raw CSV, the map reads both.
+- **Day summary:** the raw rows of one day would take about 2 MB, so [`lib/aggregate.mjs`](lib/aggregate.mjs) adds them up to a file of about 200 KB: airport → direction → hour → other airport → number of flights. The repository holds only these sums, no single flights.
 - **Time zone:** a day is the Polish day for every country, also on the days with 23 or 25 hours when the clocks change ([`lib/common.mjs`](lib/common.mjs)).
 - **Which day:** without `--date` the export takes yesterday. When yesterday is already complete, it takes the newest older gap of the last 30 days. After the first request it checks the credits and stops without saving when they are not enough for the whole day.
 - **Errors:** failed requests are repeated. A day saved with gaps is fetched again, up to 3 attempts in total, and a result with fewer flights never replaces a saved day.
@@ -113,7 +111,7 @@ The tests need no network and no keys. GitHub Actions runs them on Node.js 20 an
 
 ## Data, credits and licence
 
-- Flights: [OpenSky Network](https://opensky-network.org) (non-commercial and research use). Destination airports are estimated from ADS-B signals (the position messages that aircraft send), so some flights have no known destination. The network is described in: Schäfer, Strohmeier, Lenders, Martinovic, Wilhelm, "Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research", IPSN 2014.
+- Flights: [OpenSky Network](https://opensky-network.org) (non-commercial and research use). Destination airports are estimated from ADS-B signals (the position messages that aircraft send), so some flights have no known destination. The network is described in: Schäfer, Strohmeier, Lenders, Martinovic, Wilhelm, "Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research", ACM/IEEE IPSN, pp. 83-94, April 2014.
 - Airport coordinates: [OurAirports](https://ourairports.com/data/) (public domain).
 - Basemap: Esri World Gray Canvas, © OpenStreetMap.
 - Code: [MIT licence](LICENSE).

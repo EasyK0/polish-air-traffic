@@ -8,8 +8,6 @@ Mapa w przeglądarce, która pokazuje, jak duży ruch mają lotniska w Europie: 
 
 Źródło danych, [OpenSky Network](https://opensky-network.org), oddaje długie listy pojedynczych lotów, osobno dla każdego lotniska. Ten projekt zamienia listy z całego dnia w jeden obraz: które lotniska mają największy ruch, o jakich godzinach i dokąd prowadzą loty.
 
-Projekt powstał na zaliczenie przedmiotu **Wizualizacja informacji** na studiach, a potem został rozbudowany.
-
 **[Zobacz demo](https://easyk0.github.io/polish-air-traffic/?lang=pl)**
 
 ![Mapa Europy, jasny motyw, 18 grudnia 2026 (wersja angielska)](docs/screenshot.png)
@@ -51,7 +49,7 @@ AeroDataBox (opcjonalnie)  ─┘                    data/index.json (lista dni)
 ```
 
 - **Zapytania:** [`export.mjs`](export.mjs) pobiera odloty i przyloty z jednego dnia dla każdego lotniska z listy [`data/airports_tracked.json`](data/airports_tracked.json). To 2 zapytania na lotnisko i razem 3600 z 4000 dziennych kredytów darmowego konta OpenSky, dlatego lotnisk jest 60, a nie kilkaset.
-- **Zbiorczy plik dnia:** surowe wiersze z jednego dnia zajęłyby ok. 2 MB, więc [`lib/aggregate.mjs`](lib/aggregate.mjs) sumuje je do pliku ok. 200 KB: lotnisko → kierunek → godzina → drugie lotnisko → liczba lotów. Starsze dni to surowy CSV, mapa czyta oba formaty.
+- **Zbiorczy plik dnia:** surowe wiersze z jednego dnia zajęłyby ok. 2 MB, więc [`lib/aggregate.mjs`](lib/aggregate.mjs) sumuje je do pliku ok. 200 KB: lotnisko → kierunek → godzina → drugie lotnisko → liczba lotów. W repozytorium są tylko te sumy, bez pojedynczych lotów.
 - **Strefa czasowa:** dzień to polska doba dla wszystkich krajów, także wtedy, gdy przy zmianie czasu ma 23 albo 25 godzin ([`lib/common.mjs`](lib/common.mjs)).
 - **Który dzień:** bez `--date` eksport bierze wczoraj. Gdy wczorajszy dzień jest już kompletny, bierze najnowszą starszą lukę z ostatnich 30 dni. Po pierwszym zapytaniu sprawdza kredyty i kończy bez zapisu, gdy nie starczy ich na cały dzień.
 - **Błędy:** nieudane zapytania są ponawiane. Dzień zapisany z brakami jest pobierany jeszcze raz, łącznie najwyżej 3 próby, a wynik z mniejszą liczbą lotów nigdy nie zastępuje zapisanego dnia.
@@ -113,7 +111,7 @@ Testy nie potrzebują sieci ani kluczy. GitHub Actions uruchamia je na Node.js 2
 
 ## Dane, źródła i licencja
 
-- Loty: [OpenSky Network](https://opensky-network.org) (do zastosowań niekomercyjnych i badawczych). Lotniska docelowe są szacowane z sygnałów ADS-B (komunikatów o pozycji wysyłanych przez samoloty), więc część lotów nie ma ustalonego celu. Sieć opisuje praca: Schäfer, Strohmeier, Lenders, Martinovic, Wilhelm, "Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research", IPSN 2014.
+- Loty: [OpenSky Network](https://opensky-network.org) (do zastosowań niekomercyjnych i badawczych). Lotniska docelowe są szacowane z sygnałów ADS-B (komunikatów o pozycji wysyłanych przez samoloty), więc część lotów nie ma ustalonego celu. Sieć opisuje praca: Schäfer, Strohmeier, Lenders, Martinovic, Wilhelm, "Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research", ACM/IEEE IPSN, s. 83-94, kwiecień 2014.
 - Współrzędne lotnisk: [OurAirports](https://ourairports.com/data/) (domena publiczna).
 - Podkład mapy: Esri World Gray Canvas, © OpenStreetMap.
 - Kod: licencja [MIT](LICENSE).
