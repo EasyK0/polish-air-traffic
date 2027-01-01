@@ -7,12 +7,13 @@
 name: Daily flight export
 
 on:
-  schedule:
-    # 06:15 UTC = 07:15 / 08:15 in Poland; OpenSky processes the previous day at night.
-    - cron: "15 6 * * *"
-    # Second run: takes yesterday when the first run missed it or saved it with gaps, else an older
-    # gap if the credits allow it. When nothing is missing, it ends at once and uses no credits.
-    - cron: "45 13 * * *"
+  # Paused until the OpenSky terms of use for automated use and for publishing the data are cleared.
+  # schedule:
+  #   # 06:15 UTC = 07:15 / 08:15 in Poland; OpenSky processes the previous day at night.
+  #   - cron: "15 6 * * *"
+  #   # Second run: takes yesterday when the first run missed it or saved it with gaps, else an older
+  #   # gap if the credits allow it. When nothing is missing, it ends at once and uses no credits.
+  #   - cron: "45 13 * * *"
   workflow_dispatch:
     inputs:
       date:
