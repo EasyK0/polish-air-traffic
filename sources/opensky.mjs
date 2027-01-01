@@ -1,12 +1,12 @@
-// Źródło: OpenSky Network REST API (darmowe konto, logowanie OAuth2 client credentials).
-// Dokumentacja: https://openskynetwork.github.io/opensky-api/rest.html
-// Endpointy /flights/arrival i /flights/departure zwracają loty z danego lotniska
-// w przedziale czasu (dane z poprzedniego dnia są przeliczane w nocy).
+// Source: OpenSky Network REST API (free account, OAuth2 client credentials login).
+// Documentation: https://openskynetwork.github.io/opensky-api/rest.html
+// The endpoints /flights/arrival and /flights/departure return the flights of one airport in a
+// time range (the data of the previous day is processed at night).
 import { fetchJson, dayBoundsUnix, HttpError } from "../lib/common.mjs";
 
 const TOKEN_URL = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token";
 const API = "https://opensky-network.org/api";
-const CREDITS = 30; // jedno zapytanie o lotnisko: polski dzień zahacza o dwa dni UTC
+const CREDITS = 30; // one request for an airport: the Polish day touches two UTC days
 
 export function createOpenSky(cfg, { tz }) {
   const id = cfg.OPENSKY_CLIENT_ID, secret = cfg.OPENSKY_CLIENT_SECRET;
@@ -21,12 +21,12 @@ export function createOpenSky(cfg, { tz }) {
       body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }),
     }, { retries: 3 });
     token = json.access_token;
-    tokenExp = Date.now() + ((json.expires_in ?? 1800) - 60) * 1000; // odśwież minutę przed końcem
+    tokenExp = Date.now() + ((json.expires_in ?? 1800) - 60) * 1000; // refresh one minute before the end
     return token;
   }
 
-  // Ile kredytów zostało na dziś (nagłówek X-Rate-Limit-Remaining). Każde zapytanie o dzień
-  // lotniska kosztuje kredyty, a darmowe konto ma ich ok. 4000 na dobę.
+  // How many credits are left for today (header X-Rate-Limit-Remaining). Every request for a day of
+  // an airport costs credits, and a free account has about 4,000 of them a day.
   let remaining = null, requests = 0;
   const onResponse = (res) => {
     requests++;
@@ -39,10 +39,10 @@ export function createOpenSky(cfg, { tz }) {
     for (let i = 0; i < 2; i++) {
       try {
         const t = await getToken(i > 0);
-        // OpenSky zwraca 404, gdy w przedziale nie ma lotów.
+        // OpenSky returns 404 when there are no flights in the range.
         return (await fetchJson(url, { headers: { Authorization: `Bearer ${t}` } }, { emptyStatuses: [404], onResponse })) ?? [];
       } catch (e) {
-        if (e instanceof HttpError && e.status === 401 && i === 0) continue; // token wygasł
+        if (e instanceof HttpError && e.status === 401 && i === 0) continue; // the token expired
         throw e;
       }
     }

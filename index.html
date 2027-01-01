@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <title>Mapa lotów: Europa · Polish Air Traffic</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<!-- Polityka bezpieczeństwa: skrypty i style tylko z tej strony i cdnjs, dane tylko z tej strony,
-     kafelki mapy tylko z Esri. Blokuje wysyłanie czegokolwiek na inne serwery. -->
+<!-- Security policy: scripts and styles only from this page and cdnjs, data only from this page,
+     map tiles only from Esri. It blocks sending anything to other servers. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="description" content="Interaktywna mapa ruchu lotniczego na lotniskach Europy: heatmapa, trasy i rozkład godzinowy." />
@@ -18,7 +18,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js" integrity="sha384-mFKkGiGvT5vo1fEyGCD3hshDdKmW3wzXW/x+fWriYJArD0R3gawT6lMvLboM22c0" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <style>
-/* ---------- tokeny ---------- */
+/* ---------- tokens ---------- */
 :root {
   color-scheme: light;
   --bg: #f3f3f1;
@@ -30,8 +30,8 @@
   --text-3: #7a7974;
   --accent: #2a78d6;
   --accent-soft: #cde2fb;
-  --dep: #eb6834;          /* odloty: slot 2 */
-  --arr: #2a78d6;          /* przyloty: slot 1 */
+  --dep: #eb6834;          /* departures: slot 2 */
+  --arr: #2a78d6;          /* arrivals: slot 1 */
   --zero: #c9c8c2;
   --warn-bg: #fff4dd;
   --warn-text: #7a4b00;
@@ -58,7 +58,7 @@
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
 }
 
-/* ---------- układ ---------- */
+/* ---------- layout ---------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { height: 100%; }
 body {
@@ -74,7 +74,7 @@ body {
 #mapwrap { position: relative; min-height: 0; }
 #map { position: absolute; inset: 0; background: var(--surface-2); }
 
-/* ---------- nagłówek ---------- */
+/* ---------- header ---------- */
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .logo {
   width: 36px; height: 36px; border-radius: 10px; flex: none;
@@ -91,7 +91,7 @@ body {
 .lang-btn { font-size: 12px; font-weight: 700; letter-spacing: .03em; }
 .brand { gap: 8px; }
 
-/* ---------- formularz ---------- */
+/* ---------- form ---------- */
 .section-title {
   font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
   color: var(--text-3); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
@@ -126,7 +126,7 @@ button { font: inherit; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .dot.dep { background: var(--dep); } .dot.arr { background: var(--arr); }
 
-/* ---------- histogram godzin ---------- */
+/* ---------- hourly histogram ---------- */
 .hist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .hist-range { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .legend-inline { display: flex; gap: 12px; font-size: 12px; color: var(--text-2); }
@@ -155,7 +155,7 @@ button { font: inherit; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { filter: brightness(1.08); }
 
-/* ---------- ranking lotnisk ---------- */
+/* ---------- airport ranking ---------- */
 .rank { list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .rank li button {
   width: 100%; display: grid; grid-template-columns: 38px 1fr 44px; gap: 8px; align-items: center;
@@ -172,7 +172,7 @@ button { font: inherit; }
 .rank-more { margin-top: 6px; width: 100%; }
 .rank-more[hidden] { display: none; }
 
-/* ---------- karta lotniska ---------- */
+/* ---------- airport card ---------- */
 #detail { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: none; }
 #detail.open { display: block; }
 #detail .top { display: flex; align-items: flex-start; gap: 8px; }
@@ -191,7 +191,7 @@ button { font: inherit; }
 .foot { font-size: 11px; color: var(--text-3); margin-top: auto; }
 .foot a { color: inherit; }
 
-/* ---------- mapa ---------- */
+/* ---------- map ---------- */
 .leaflet-container { font-family: inherit; }
 .ap-label {
   background: var(--surface) !important; color: var(--text) !important; border: none !important;
@@ -210,7 +210,7 @@ button { font: inherit; }
 .ap-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.3); cursor: pointer; }
 .ap-in {
   width: 100%; height: 100%; border-radius: 50%;
-  border: 2px solid var(--surface); /* odstęp między pierścieniem a wnętrzem */
+  border: 2px solid var(--surface); /* gap between the ring and the inside */
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   line-height: 1.05; text-align: center; overflow: hidden;
 }
@@ -239,7 +239,7 @@ button { font: inherit; }
   padding: 6px 9px; font-size: 12px; box-shadow: var(--shadow); white-space: nowrap;
 }
 
-/* ---------- telefon ---------- */
+/* ---------- phone ---------- */
 @media (max-width: 820px) {
   body { display: block; height: auto; overflow: auto; }
   #sidebar { border-right: none; border-bottom: 1px solid var(--border); padding: 14px 16px 18px; }
@@ -361,13 +361,13 @@ button { font: inherit; }
 const TZ = "Europe/Warsaw";
 const DATA_DIR = "data/";
 
-// Lotniska na mapie: wszystkie polskie i największe w Europie. Listę krajów i lotnisk podaje
-// data/airports_tracked.json (te same lotniska pobiera eksport), a współrzędne i nazwy
-// data/airports_coords.json. AIRPORTS wypełnia buildAirports() po wczytaniu obu plików.
+// Airports on the map: all Polish ones and the biggest in Europe. The list of countries and airports
+// comes from data/airports_tracked.json (the export fetches the same airports), the coordinates and
+// names from data/airports_coords.json. buildAirports() fills AIRPORTS after both files are loaded.
 let AIRPORTS = {};
 let COUNTRY_CODES = ["PL"];
-// Krótkie nazwy zamiast pełnych z bazy OurAirports (tam np. "Paris (Roissy-en-France, Val-d'Oise)").
-// Lotniska spoza tej listy dostają nazwę miasta.
+// Short names instead of the full ones from OurAirports (there e.g. "Paris (Roissy-en-France, Val-d'Oise)").
+// Airports that are not on this list get the name of the city.
 const NAMES = {
   EPWA: "Warszawa Chopin", EPMO: "Warszawa Modlin", EPKK: "Kraków Balice", EPGD: "Gdańsk Lech Wałęsa",
   EPWR: "Wrocław Copernicus", EPKT: "Katowice Pyrzowice", EPPO: "Poznań Ławica", EPSC: "Szczecin Goleniów",
@@ -384,7 +384,7 @@ const NAMES = {
   LPPT: "Lisboa", LPPR: "Porto", LGAV: "Athína", EKCH: "København", ENGM: "Oslo Gardermoen",
   ESSA: "Stockholm Arlanda", EBBR: "Bruxelles", EFHK: "Helsinki", LHBP: "Budapest", LKPR: "Praha", LROP: "București Otopeni",
 };
-// Lotniska Polski, gdyby nie udało się wczytać plików z listą i współrzędnymi.
+// The Polish airports, in case the files with the list and the coordinates cannot be loaded.
 const FALLBACK = {
   EPWA: ["WAW", 52.1657, 20.9679], EPMO: ["WMI", 52.4511, 20.6518], EPKK: ["KRK", 50.0777, 19.7848],
   EPGD: ["GDN", 54.3775, 18.4663], EPWR: ["WRO", 51.1027, 16.8858], EPKT: ["KTW", 50.4743, 19.0800],
@@ -408,23 +408,23 @@ function buildAirports(tracked, coords) {
   }
 }
 
-// Progi natężenia ruchu: LOTY NA GODZINĘ (średnio w wybranych godzinach), nie suma lotów.
-// Suma rosła z liczbą zaznaczonych godzin, więc przy całym dniu Warszawa (~450), Kraków (~200)
-// i Gdańsk (~130) zawsze były czerwone.
-// Górna granica skali NIE jest wpisana na sztywno: liczy ją setScale() z danych wczytanego dnia
-// (1,3 × 99. percentyl lotów na godzinę na lotnisko). Dla Polski wychodzi ok. 40-46 lotów/h
-// (Warszawa ma zwykle ~24/h, najwięcej ~40), a przy danych z całego świata granica sama
-// przesunie się w górę, więc czerwone będą tylko największe huby w godzinach szczytu.
-// Progi to stałe ułamki górnej granicy (dla 45: 1, 4, 8, 15, 30, 45).
+// Traffic thresholds: FLIGHTS PER HOUR (average over the selected hours), not the total.
+// The total grew with the number of selected hours, so for the whole day Warsaw (~450), Kraków (~200)
+// and Gdańsk (~130) were always red.
+// The top of the scale is NOT hard-coded: setScale() computes it from the data of the loaded day
+// (1.3 × the 99th percentile of flights per hour per airport). For Poland it is about 40-46 flights/h
+// (Warsaw usually has ~24/h, at most ~40), and with data from the whole world the top moves up by
+// itself, so only the biggest hubs at their peak hours are red.
+// The thresholds are fixed fractions of the top (for 45: 1, 4, 8, 15, 30, 45).
 const SEQ_FRACTIONS = [1 / 45, 4 / 45, 8 / 45, 15 / 45, 30 / 45, 1];
-const SCALE_MIN_TOP = 10; // przy bardzo małym ruchu skala i tak sięga co najmniej 10 lotów/h
-// Kolor plakietki bierze się z tej samej skali co heatmapa
-// (zielony -> żółty -> pomarańczowy -> czerwony), więc plakietka ma kolor plamy pod nią.
+const SCALE_MIN_TOP = 10; // with very little traffic the scale still reaches at least 10 flights/h
+// The colour of a badge comes from the same scale as the heatmap
+// (green -> yellow -> orange -> red), so a badge has the colour of the blob under it.
 let SEQ = [];
-// Zielony = mały ruch, czerwony = największy (w obu motywach).
-// Liczby na plakietkach są drugim nośnikiem informacji dla osób nierozróżniających zieleni i czerwieni.
+// Green = low traffic, red = the highest (in both themes).
+// The numbers on the badges carry the same information for people who cannot tell green from red.
 const BADGE_STOPS = ["#22c55e", "#a3e635", "#facc15", "#fb923c", "#ef4444", "#b91c1c"];
-// Tekst na plakietce: ciemny na jasnym tle, biały na ciemnym (wg jasności koloru).
+// Text on a badge: dark on a light background, white on a dark one (by the luminance of the colour).
 function inkFor(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -439,7 +439,7 @@ const state = {
 };
 let map, tiles, heatLayer, circleLayer, routeLayer;
 
-// ---------- pomocnicze ----------
+// ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 const fmt = (n) => n.toLocaleString(LOCALE());
@@ -447,7 +447,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const isDark = () => css("color-scheme") === "dark";
 
-// ---------- języki (PL / EN) ----------
+// ---------- languages (PL / EN) ----------
 const I18N = {
   pl: {
     title: "Mapa lotów", polishTime: "czas polski", country: "Kraj",
@@ -524,7 +524,7 @@ function t(key, vars = {}) {
 const depArrHtml = (d, a) =>
   `<span style="color:${css("--dep")}">●</span> ${t("departures")} ${d} · <span style="color:${css("--arr")}">●</span> ${t("arrivals")} ${a}`;
 
-// Tłumaczy statyczny HTML oznaczony data-i18n / data-i18n-aria / data-i18n-title.
+// Translates the static HTML marked with data-i18n / data-i18n-aria / data-i18n-title.
 function applyStatic() {
   document.documentElement.lang = LANG;
   document.title = LANG === "pl" ? "Mapa lotów: Europa" : "Air Traffic Map: Europe";
@@ -536,7 +536,7 @@ function applyStatic() {
   if (lb) lb.textContent = LANG === "pl" ? "EN" : "PL";
 }
 
-// Dzień na start: najnowszy pełny. Gdy eksport nie dokończył wczorajszego, lepszy jest przedwczorajszy.
+// The day shown at the start: the newest complete one. When yesterday's export did not finish, the day before is better.
 const newestComplete = (days) => days.find((d) => !d.missing?.length && !d.incomplete) || days[0];
 
 function fillDaySelect() {
@@ -546,15 +546,15 @@ function fillDaySelect() {
   if (cur && state.days.some((d) => d.date === cur)) sel.value = cur;
 }
 
-// ---------- kraje ----------
-// Kraje, dla których wybrany dzień ma dane (dni sprzed rozszerzenia mapy: sama Polska).
+// ---------- countries ----------
+// Countries the chosen day has data for (days from before the map was extended: Poland only).
 const dayCountries = () => (state.day?.countries?.length ? state.day.countries : ["PL"]).filter((c) => COUNTRY_CODES.includes(c));
 const countryAirports = (code) => Object.keys(AIRPORTS).filter((icao) => AIRPORTS[icao].country === code);
 function countryName(code) {
   try { return new Intl.DisplayNames([LOCALE()], { type: "region" }).of(code) || code; } catch (e) { return code; }
 }
-// Lotniska widoczne teraz na mapie: kraje z danymi z wybranego dnia, zawężone do wybranego kraju.
-// Zbiór liczymy raz po zmianie dnia albo kraju (refreshActive), bo pyta o niego każdy lot z dnia.
+// Airports visible on the map now: countries with data for the chosen day, narrowed to the chosen country.
+// The set is computed once after the day or the country changes (refreshActive), because every flight of the day asks for it.
 let ACTIVE = new Set();
 function refreshActive() {
   const ok = new Set(dayCountries());
@@ -562,7 +562,7 @@ function refreshActive() {
 }
 const activeAirports = () => [...ACTIVE];
 const isActive = (icao) => ACTIVE.has(icao);
-// Polska liczba mnoga: 1 lotnisko, 2-4 lotniska (poza 12-14), reszta lotnisk.
+// Polish plural: 1 lotnisko, 2-4 lotniska (except 12-14), the rest lotnisk.
 function plural(n, forms) {
   if (LANG !== "pl") return n === 1 ? forms[0] : forms[1];
   if (n === 1) return forms[0];
@@ -578,7 +578,7 @@ function fillCountrySelect() {
     const why = !n ? t("noCivil") : !have.includes(code) ? t("noData") : `${n} ${plural(n, I18N[LANG].airportForms)}`;
     return `<option value="${esc(code)}"${n && have.includes(code) ? "" : " disabled"}>${esc(countryName(code))} · ${esc(why)}</option>`;
   };
-  // Kraje alfabetycznie w bieżącym języku.
+  // Countries in alphabetical order of the current language.
   const codes = [...COUNTRY_CODES].sort((a, b) => countryName(a).localeCompare(countryName(b), LOCALE()));
   sel.innerHTML = `<option value="all">${esc(t("allCountries"))}</option>` + codes.map(opt).join("");
   if (state.country !== "all" && !(have.includes(state.country) && countryAirports(state.country).length)) state.country = "all";
@@ -592,7 +592,7 @@ function updateSubtitle() {
   $("subtitle").textContent = `${n} ${plural(n, I18N[LANG].airportForms)} · ${t("polishTime")}`;
 }
 
-// Widok całej Europy: stały kadr na kontynent, taki sam każdego dnia.
+// The view of all of Europe: a fixed frame on the continent, the same every day.
 const EUROPE_VIEW = [[35.5, -10.5], [61, 33]];
 function fitToAirports() {
   if (ACTIVE.size > BADGE_ALL && state.country === "all") { map.fitBounds(EUROPE_VIEW); return; }
@@ -647,14 +647,14 @@ function localParts(ts) {
 }
 const inWindow = (h) => state.from <= state.to ? h >= state.from && h <= state.to : h >= state.from || h <= state.to;
 
-// Wspólna skala dla heatmapy i plakietek: loty na godzinę -> t (0..1) w skali logarytmicznej,
-// górna granica = 1. W obrębie dnia ten sam ruch ma zawsze ten sam kolor, niezależnie od tego,
-// ile godzin jest zaznaczonych (granica liczona z całego dnia, a nie z zaznaczonych godzin, więc
-// 20 lotów w nocy nie świeci na czerwono, jak przy dawnej normalizacji do bieżącego maksimum).
+// One scale for the heatmap and the badges: flights per hour -> t (0..1) on a logarithmic scale,
+// the top = 1. Within a day the same traffic always has the same colour, no matter how many hours
+// are selected (the top is computed from the whole day, not from the selected hours, so 20 flights
+// at night do not glow red, as they did when the scale followed the current maximum).
 let SCALE_MAX = 45;
 let STOP_POS = [];
 const tOf = (n) => (n <= 0 ? 0 : Math.min(1, Math.log1p(n) / Math.log1p(SCALE_MAX)));
-// Zaokrąglenie progu do "ładnej" liczby na legendzie: 1-9 bez zmian, potem co 5, od 100 co 10.
+// Rounds a threshold to a "nice" number for the legend: 1-9 unchanged, then steps of 5, from 100 steps of 10.
 const niceStep = (x) => (x < 10 ? Math.max(1, Math.round(x)) : x < 100 ? Math.round(x / 5) * 5 : Math.round(x / 10) * 10);
 
 function setScale(flights) {
@@ -672,8 +672,8 @@ function setScale(flights) {
   SCALE_MAX = SEQ[SEQ.length - 1].min;
   STOP_POS = SEQ.map((s) => tOf(s.min));
 }
-setScale([]); // skala domyślna, zanim wczyta się pierwszy dzień
-// Liczba zaznaczonych godzin (zakres może przechodzić przez północ, np. 22–5).
+setScale([]); // default scale until the first day is loaded
+// Number of selected hours (the range can cross midnight, e.g. 22–5).
 const hoursSelected = () => (state.from <= state.to ? state.to - state.from + 1 : 24 - state.from + state.to + 1);
 const perHour = (total) => total / hoursSelected();
 
@@ -681,7 +681,7 @@ function heatGradient() {
   return Object.fromEntries(STOP_POS.map((p, i) => [p.toFixed(3), BADGE_STOPS[i]]));
 }
 
-// Kolor w punkcie t skali (interpolacja między sąsiednimi kolorami, tak jak robi heatmapa).
+// The colour at point t of the scale (interpolated between the neighbouring colours, as the heatmap does).
 function colorAt(t) {
   if (t <= STOP_POS[0]) return BADGE_STOPS[0];
   for (let i = 1; i < STOP_POS.length; i++) {
@@ -709,15 +709,15 @@ function airportLabel(icao, short = false) {
 
 const dayName = (date) => new Intl.DateTimeFormat(LOCALE(), { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 
-// ---------- dane ----------
+// ---------- data ----------
 async function fetchJSON(url) {
   const res = await fetch(`${url}?v=${Date.now()}`);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
 
-// Zbiorczy plik dnia (nowsze eksporty): lotnisko -> d/a -> godzina -> drugie lotnisko -> liczba.
-// Rozwijamy go do tej samej listy lotów, jaką daje CSV, więc reszta strony nie widzi różnicy.
+// Day summary (newer exports): airport -> d/a -> hour -> other airport -> number.
+// It is expanded to the same list of flights a CSV gives, so the rest of the page sees no difference.
 function flightsFromSummary(json) {
   const flights = [];
   for (const [ap, dirs] of Object.entries(json.airports || {})) {
@@ -756,10 +756,10 @@ async function loadDay(day) {
     const ts = Number(type === "arrival" ? row[idx.lastSeen] : row[idx.firstSeen]);
     if (!ts) continue;
     const { date, hour } = localParts(ts);
-    if (date !== day.date) { outside++; continue; } // czas spoza dnia (np. błąd starego eksportu)
+    if (date !== day.date) { outside++; continue; } // a time outside the day (e.g. a mistake of the old export)
     const other = type === "arrival" ? row[idx.estDepartureAirport] : row[idx.estArrivalAirport];
     let o = (other || "").trim().toUpperCase();
-    if (o === ap) o = ""; // start i lądowanie na tym samym lotnisku (np. lot szkoleniowy): brak trasy
+    if (o === ap) o = ""; // take-off and landing at the same airport (e.g. a training flight): no route
     flights.push({ type, ap, hour, other: o });
   }
   const data = { flights, outside };
@@ -767,7 +767,7 @@ async function loadDay(day) {
   return data;
 }
 
-// ---------- obliczenia ----------
+// ---------- calculations ----------
 const dirOk = (f) => state.dir === "all" || f.type === state.dir;
 const visibleFlights = () => state.flights.filter((f) => dirOk(f) && inWindow(f.hour) && isActive(f.ap));
 
@@ -787,7 +787,7 @@ function arc(a, b, n = 28) {
   return pts;
 }
 
-// ---------- podpowiedź (tooltip) dla elementów panelu ----------
+// ---------- tooltip for the sidebar ----------
 const tip = $("tip");
 function showTip(html, x, y) {
   tip.innerHTML = html; tip.style.display = "block";
@@ -797,7 +797,7 @@ function showTip(html, x, y) {
 }
 const hideTip = () => { tip.style.display = "none"; };
 
-// ---------- rysowanie ----------
+// ---------- drawing ----------
 function render() {
   if (!state.day) return;
   const list = visibleFlights();
@@ -811,7 +811,7 @@ function render() {
   renderDetail();
 }
 
-// ---------- wybór godzin na wykresie ----------
+// ---------- choosing hours on the chart ----------
 const HIST = { W: 324, H: 92, gap: 2, bw: (324 - 2 * 23) / 24, dep: [], arr: [] };
 
 function hourAt(e) {
@@ -837,7 +837,7 @@ function setupHistogram() {
   svg.addEventListener("pointermove", (e) => {
     const h = hourAt(e);
     if (anchor === null) { if (e.pointerType === "mouse") tipFor(h, e); return; }
-    hideTip(); // podczas przeciągania podpowiedź zasłaniałaby wykres
+    hideTip(); // the tooltip would cover the chart while dragging
     const a = Math.min(anchor, h), b = Math.max(anchor, h);
     if (a !== state.from || b !== state.to) setHours(a, b);
   });
@@ -846,7 +846,7 @@ function setupHistogram() {
   svg.addEventListener("pointercancel", end);
   svg.addEventListener("pointerleave", hideTip);
 
-  // Klawiatura: strzałki przesuwają zakres, Shift+strzałki go rozszerzają/zwężają, Home/End = cała doba.
+  // Keyboard: arrows move the range, Shift+arrows widen/narrow it, Home/End = the whole day.
   svg.addEventListener("keydown", (e) => {
     let { from, to } = state;
     const len = from <= to ? to - from : 24 - from + to;
@@ -870,26 +870,26 @@ function setupHistogram() {
 const BADGE_ALL = 40;
 function renderMap(list, counts) {
   const dark = isDark();
-  // Heatmapa: waga punktu = pozycja na wspólnej skali, więc środek plamy ma kolor plakietki.
+  // Heatmap: the weight of a point = its position on the shared scale, so the middle of a blob has the colour of the badge.
   const max = Math.max(1, ...Object.values(counts).map((c) => c.total));
   if (map.getSize().x > 0) {
-    // Przy oddaleniu mniejsze plamy: heatmapa sumuje nakładające się plamy, więc bez tego skupisko
-    // małych lotnisk (np. greckie wyspy) świeciłoby na czerwono jak wielki hub.
+    // Smaller blobs when zoomed out: the heatmap adds up overlapping blobs, so without this a cluster
+    // of small airports (e.g. the Greek islands) would glow red like a big hub.
     const z = map.getZoom(), radius = z >= 6 ? 55 : z >= 5.5 ? 38 : z >= 5 ? 28 : z >= 4.5 ? 17 : 11;
     heatLayer.setOptions({ max: 1, gradient: heatGradient(), radius, blur: Math.round(radius * 0.7) });
     heatLayer.setLatLngs(Object.entries(counts).filter(([, c]) => c.total > 0)
       .map(([icao, c]) => [AIRPORTS[icao].lat, AIRPORTS[icao].lon, tOf(perHour(c.total))]));
   }
 
-  renderRoutes(list, dark); // trasy przed lotniskami, żeby kółka były na wierzchu
+  renderRoutes(list, dark); // routes before airports, so that the circles are on top
 
-  // Lotniska: okrągła plakietka z kodem IATA i liczbą lotów w środku.
-  // Rozmiar = pierwiastek z liczby lotów, kolor wnętrza = skala sekwencyjna,
-  // pierścień = podział na odloty (pomarańczowy) i przyloty (niebieski).
+  // Airports: a round badge with the IATA code and the number of flights inside.
+  // Size = square root of the number of flights, colour of the inside = the sequential scale,
+  // ring = the split into departures (orange) and arrivals (blue).
   circleLayer.clearLayers();
-  const far = map.getZoom() < 5.5; // przy oddaleniu mniejsze plakietki, żeby się nie nakładały
-  // W widoku całej Europy pełne plakietki dostają tylko największe lotniska (im dalej, tym mniej);
-  // reszta to małe kropki w kolorze skali (bez ruchu: nic), dopóki mapa nie jest przybliżona.
+  const far = map.getZoom() < 5.5; // smaller badges when zoomed out, so that they do not overlap
+  // In the view of all of Europe only the biggest airports get full badges (the further out, the fewer);
+  // the rest are small dots in the colour of the scale (no traffic: nothing) until the map is zoomed in.
   const entries = Object.entries(counts);
   const zoom = map.getZoom(), badgeTop = zoom < 4.5 ? 22 : 40;
   const crowded = entries.length > BADGE_ALL && zoom < 5.5;
@@ -924,7 +924,7 @@ function renderMap(list, counts) {
         </div></div>`;
     const m = L.marker([a.lat, a.lon], {
       icon: L.divIcon({ html, className: "ap-icon", iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
-      zIndexOffset: sel ? 10000 : -c.total, // mniejsze na wierzchu, żeby nie znikały pod WAW
+      zIndexOffset: sel ? 10000 : -c.total, // smaller ones on top, so that they do not disappear under WAW
       title: `${a.name}: ${c.total} ${t("flightsWord")}`, keyboard: true, riseOnHover: true,
     });
     m.bindTooltip(
@@ -935,7 +935,7 @@ function renderMap(list, counts) {
   }
 }
 
-// Trasy (obie strony razem dla pary lotnisk).
+// Routes (both directions together for a pair of airports).
 const MAX_ROUTES = 400;
 function renderRoutes(list, dark) {
   routeLayer.clearLayers();
@@ -943,8 +943,8 @@ function renderRoutes(list, dark) {
   for (const f of list) if (f.other) { const k = `${f.ap}|${f.other}`; pairs.set(k, (pairs.get(k) || 0) + 1); }
   const color = state.dir === "arrival" ? css("--arr") : state.dir === "departure" ? css("--dep") : (dark ? "#9085e9" : "#6250d6");
   let routes = 0;
-  let sorted = [...pairs].sort((a, b) => a[1] - b[1]); // grube na wierzchu
-  // Bez wybranego lotniska rysujemy tylko najczęstsze trasy (tysiąc łuków spowalnia mapę i nic nie widać).
+  let sorted = [...pairs].sort((a, b) => a[1] - b[1]); // thick ones on top
+  // With no airport selected only the busiest routes are drawn (a thousand arcs slow the map down and nothing can be seen).
   if (!state.selected && sorted.length > MAX_ROUTES) sorted = sorted.slice(-MAX_ROUTES);
   for (const [k, n] of sorted) {
     const [ap, other] = k.split("|");
@@ -982,7 +982,7 @@ function renderHistogram() {
   const { W, H, gap, bw } = HIST;
   const y = (v) => (v / max) * (H - 6);
   let out = "";
-  // Zaznaczony zakres: tło pod słupkami + uchwyty na krawędziach (zakres przez północ = dwa pasy).
+  // The selected range: a background under the bars + handles on the edges (a range across midnight = two bands).
   if (!(state.from === 0 && state.to === 23)) {
     const segs = state.from <= state.to ? [[state.from, state.to]] : [[state.from, 23], [0, state.to]];
     for (const [a, b] of segs) {
@@ -998,7 +998,7 @@ function renderHistogram() {
     const x = h * (bw + gap);
     const op = inWindow(h) ? 1 : 0.28;
     const a = showArr ? y(arr[h]) : 0, d = showDep ? y(dep[h]) : 0;
-    // przyloty na dole, odloty nad nimi, 2px odstępu między segmentami
+    // arrivals at the bottom, departures above them, a 2px gap between the segments
     if (a > 0) out += `<rect x="${x}" y="${H - a}" width="${bw}" height="${a}" rx="2" fill="var(--arr)" opacity="${op}"/>`;
     if (d > 0) out += `<rect x="${x}" y="${H - a - d - (a > 0 ? gap : 0)}" width="${bw}" height="${d}" rx="2" fill="var(--dep)" opacity="${op}"/>`;
     if (h % 3 === 0) out += `<text class="axis" x="${x + bw / 2}" y="${H + 12}" text-anchor="middle">${pad(h)}</text>`;
@@ -1016,7 +1016,7 @@ const RANK_TOP = 15;
 function renderRanking(counts) {
   const all = Object.entries(counts).sort((a, b) => b[1].total - a[1].total);
   const max = Math.max(1, ...all.map(([, c]) => c.total));
-  // Długa lista (kilka krajów): domyślnie tylko największe lotniska i to wybrane.
+  // A long list (several countries): by default only the biggest airports and the selected one.
   const items = state.rankAll ? all : all.filter(([icao], i) => i < RANK_TOP || icao === state.selected);
   const more = $("rankMore");
   more.hidden = all.length <= RANK_TOP;
@@ -1063,7 +1063,7 @@ function selectAirport(icao, fly = false) {
 }
 function clearSelection() { state.selected = null; render(); }
 
-// ---------- sterowanie ----------
+// ---------- controls ----------
 function setHours(from, to, fromPlay = false) {
   state.from = from; state.to = to;
   if (!fromPlay) stopPlay();
@@ -1096,16 +1096,16 @@ async function chooseDay(date) {
   dayAsked = date;
   try {
     const data = await loadDay(day);
-    if (dayAsked !== date) return; // w międzyczasie wybrano inny dzień
+    if (dayAsked !== date) return; // another day was chosen in the meantime
     state.day = day; state.flights = data.flights; state.outside = data.outside;
     setScale(data.flights);
     const before = state.country;
-    fillCountrySelect(); // kraje dostępne w tym dniu
-    // Wybrany kraj nie ma danych z tego dnia: wracamy do widoku wszystkich krajów.
+    fillCountrySelect(); // countries available on this day
+    // The chosen country has no data for this day: back to the view of all countries.
     if (state.country !== before) setCountry(state.country);
     if (state.selected && !isActive(state.selected)) state.selected = null;
     updateSubtitle();
-    if (legend) { legend.remove(); legend.addTo(map); } // progi na legendzie zależą od dnia
+    if (legend) { legend.remove(); legend.addTo(map); } // the thresholds on the legend depend on the day
     const url = new URL(location.href); url.searchParams.set("day", date); history.replaceState(null, "", url);
     $("srcName").textContent = day.source === "opensky" ? "OpenSky Network" : day.source === "aerodatabox" ? "AeroDataBox" : day.source;
     updateNotes();
@@ -1134,16 +1134,16 @@ function toggleLayer(id, layer) {
   render();
 }
 
-// ---------- motyw ----------
-// Stonowany, szary podkład Esri (bez klucza API), żeby dane były najbardziej widoczne.
+// ---------- theme ----------
+// A muted grey basemap from Esri (no API key), so that the data stands out most.
 let labels;
 function applyTiles() {
   const v = isDark() ? "Dark" : "Light";
   const base = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
   const ref = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`;
   if (tiles) {
-    // Samo setUrl() odświeża kafelki dla ułamkowego przybliżenia (np. 4.5), a serwer zwraca wtedy inny kawałek świata.
-    // Ponowne dodanie warstwy zaokrągla przybliżenie tak jak przy starcie. Napisy na końcu, żeby były nad podkładem.
+    // setUrl() alone refreshes the tiles for a fractional zoom (e.g. 4.5), and the server then returns another part of the world.
+    // Adding the layer again rounds the zoom, as at the start. The labels go last, so that they are above the basemap.
     tiles.setUrl(base, true).remove().addTo(map);
     labels.setUrl(ref, true).remove().addTo(map);
     return;
@@ -1165,20 +1165,20 @@ async function init() {
   $("playTxt").textContent = t("play");
   map = L.map("map", { zoomSnap: 0.5, zoomControl: false });
   L.control.zoom({ position: "topright" }).addTo(map);
-  map.fitBounds([[49, 14.1], [54.9, 24.2]]); // Polska, zanim wczytają się lotniska
+  map.fitBounds([[49, 14.1], [54.9, 24.2]]); // Poland, until the airports are loaded
   applyTiles();
 
-  heatLayer = L.heatLayer ? L.heatLayer([], { radius: 55, blur: 38, minOpacity: 0.05, maxZoom: 0 /* pełna intensywność przy każdym przybliżeniu */, gradient: heatGradient() }) : L.layerGroup();
+  heatLayer = L.heatLayer ? L.heatLayer([], { radius: 55, blur: 38, minOpacity: 0.05, maxZoom: 0 /* full intensity at every zoom */, gradient: heatGradient() }) : L.layerGroup();
   if (!heatLayer.setLatLngs) { heatLayer.setLatLngs = () => {}; heatLayer.setOptions = () => {}; }
   routeLayer = L.layerGroup();
   circleLayer = L.layerGroup();
-  // Kolejność warstw: heatmapa pod spodem, trasy, lotniska na wierzchu.
+  // Order of the layers: the heatmap at the bottom, routes, airports on top.
   requestAnimationFrame(() => { map.invalidateSize(); heatLayer.addTo(map); circleLayer.addTo(map); render(); });
 
   legend = L.control({ position: "bottomright" });
   legend.onAdd = () => {
     const div = L.DomUtil.create("div", "map-legend");
-    // Jedna skala dla heatmapy i plakietek: kolor = natężenie ruchu.
+    // One scale for the heatmap and the badges: colour = traffic.
     div.innerHTML = `<h4>${t("legendTitle")}</h4>
       <div class="heatbar" style="background:linear-gradient(90deg,${BADGE_STOPS.map((c, i) => `${c} ${(STOP_POS[i] * 100).toFixed(1)}%`).join(",")})"></div>
       <div class="ticks abs">${SEQ.filter((s, i) => [0, 1, 3, 5].includes(i)).map((s) => `<span style="left:${(tOf(s.min) * 100).toFixed(1)}%">${s.label}</span>`).join("")}</div>
@@ -1200,7 +1200,7 @@ async function init() {
   $("dClose").addEventListener("click", clearSelection);
   $("countrySelect").addEventListener("change", (e) => setCountry(e.target.value));
   $("rankMore").addEventListener("click", () => { state.rankAll = !state.rankAll; render(); });
-  // Rozmiar i liczba plakietek oraz plamy heatmapy zależą od przybliżenia (progi co pół poziomu od 4 do 6.5).
+  // The size and number of the badges and the heatmap blobs depend on the zoom (steps of half a level from 4 to 6.5).
   let lastZoomBand = null;
   const zoomBand = () => Math.max(3.5, Math.min(6.5, Math.floor(map.getZoom() * 2) / 2));
   map.on("zoomend", () => { const b = zoomBand(); if (b !== lastZoomBand) { lastZoomBand = b; render(); } });

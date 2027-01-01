@@ -1,9 +1,9 @@
-# Skopiuj ten plik jako api_key.txt i wpisz swoje dane.
-# api_key.txt jest w .gitignore, więc nie trafi do repozytorium.
+# Copy this file to api_key.txt and fill in your own data.
+# api_key.txt is in .gitignore, so it does not get into the repository.
 
-# OpenSky Network (zalecane, darmowe): opensky-network.org -> Account -> API client
+# OpenSky Network (recommended, free): opensky-network.org -> Account -> API client
 OPENSKY_CLIENT_ID=
 OPENSKY_CLIENT_SECRET=
 
-# AeroDataBox przez API.Market (opcjonalnie, wymaga aktywnej subskrypcji)
+# AeroDataBox through API.Market (optional, needs an active subscription)
 API_MARKET_KEY=

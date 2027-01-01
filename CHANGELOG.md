@@ -5,6 +5,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 ## [Unreleased]
 
 - Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
+- Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are in English. The page keeps its Polish and English texts, and the program does the same as before.
 
 ## [1.4.1] - 2026-12-22
 

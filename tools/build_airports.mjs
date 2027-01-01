@@ -1,11 +1,11 @@
-// Buduje z publicznej bazy OurAirports (domena publiczna) dwa pliki:
-//   data/airports_coords.json   współrzędne, nazwa, miasto i kraj lotnisk (do rysowania tras)
-//   data/airports_tracked.json  lotniska, o które pyta eksport: polskie i największe w Europie
-// Plik źródłowy: https://davidmegginson.github.io/ourairports-data/airports.csv
+// Builds two files from the OurAirports database (public domain):
+//   data/airports_coords.json   coordinates, name, city and country of the airports (for drawing routes)
+//   data/airports_tracked.json  the airports the export asks about: Polish ones and the biggest in Europe
+// Source file: https://davidmegginson.github.io/ourairports-data/airports.csv
 //
-// Użycie: node tools/build_airports.mjs <ścieżka do airports.csv>
+// Usage: node tools/build_airports.mjs <path to airports.csv>
 //
-// Reguły wyboru lotnisk i lista krajów: lib/airports.mjs.
+// The rules for picking airports and the list of airports: lib/airports.mjs.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ console.log(`Zapisano ${Object.keys(coords).length} lotnisk do ${coordsFile} (${
 
 const tracked = buildTracked(airports);
 const trackedFile = path.join(data, "airports_tracked.json");
-// jeden kraj w wierszu: czytelny diff przy zmianach listy
+// one country per line: a readable diff when the list changes
 fs.writeFileSync(trackedFile, `{\n${Object.entries(tracked).map(([code, list]) => `  ${JSON.stringify(code)}: ${JSON.stringify(list)}`).join(",\n")}\n}\n`);
 console.log(`Zapisano ${trackedList(tracked).length} śledzonych lotnisk do ${trackedFile}`);
 console.log(`  ${Object.entries(tracked).map(([code, list]) => `${code} ${list.length}`).join(", ")}`);

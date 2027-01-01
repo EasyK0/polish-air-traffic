@@ -1,18 +1,19 @@
-// Eksport lotów z lotnisk polskich i największych w Europie (lista: data/airports_tracked.json)
-// za jeden dzień do zbiorczego pliku data/flights_YYYY-MM-DD.json
-// (lotnisko -> godzina -> kierunek -> liczba lotów) i odświeżenie data/index.json (lista dni dla mapy).
-// Starsze dni są zapisane jako surowy CSV (data/flights_YYYY-MM-DD.csv); mapa czyta oba formaty.
+// Exports one day of flights at the Polish airports and the biggest ones in Europe (the list is
+// data/airports_tracked.json) to the day summary data/flights_YYYY-MM-DD.json
+// (airport -> direction -> hour -> other airport -> number of flights) and refreshes data/index.json
+// (the list of days for the map).
+// Older days are saved as raw CSV (data/flights_YYYY-MM-DD.csv); the map reads both formats.
 //
-// Użycie:
-//   node export.mjs                          najstarszy brakujący (albo niepełny) dzień z ostatnich 30,
-//                                            zwykle wczoraj; źródło wybrane automatycznie; nic, gdy niczego nie brakuje
+// Usage:
+//   node export.mjs                          the oldest missing (or incomplete) day of the last 30,
+//                                            usually yesterday; picks the source itself; does nothing when no day is missing
 //   node export.mjs --source=opensky         OpenSky Network (OAuth2)
-//   node export.mjs --source=aerodatabox     AeroDataBox przez API.Market
+//   node export.mjs --source=aerodatabox     AeroDataBox through API.Market
 //   node export.mjs --date=2026-11-03 --airports=EPWA,EPKK
-//   node export.mjs --index-only             tylko przebuduj data/index.json
-//   node export.mjs --keep=60                po eksporcie zostaw 60 najnowszych dni
+//   node export.mjs --index-only             only rebuild data/index.json
+//   node export.mjs --keep=60                after the export keep the 60 newest days
 //
-// Klucze: api_key.txt (wzór w api_key.template.txt) albo zmienne środowiskowe.
+// Keys: api_key.txt (template: api_key.template.txt) or environment variables.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,17 +26,17 @@ import { createAeroDataBox } from "./sources/aerodatabox.mjs";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, "data");
 const TZ = "Europe/Warsaw";
-// Dzień liczymy w czasie polskim dla wszystkich krajów, żeby godziny na mapie były wspólne.
+// The day is the Polish day for every country, so that the hours on the map are shared.
 const POLAND = ["EPWA", "EPMO", "EPKK", "EPGD", "EPWR", "EPKT", "EPPO", "EPSC", "EPRZ", "EPLB", "EPBY", "EPZG", "EPSY", "EPLL", "EPRA"];
 
-// Lotniska śledzone wg krajów (buduje je tools/build_airports.mjs). Bez pliku: sama Polska.
+// Tracked airports by country (built by tools/build_airports.mjs). Without the file: Poland only.
 function loadTracked() {
   const file = path.join(DATA, "airports_tracked.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { PL: POLAND };
 }
 
-// Ile lotów ma zapisany dzień (0, gdy go nie ma). W CSV liczymy tylko to, co pokaże mapa:
-// lotniska z listy i czas z tego dnia, tak jak w pliku zbiorczym.
+// How many flights a saved day has (0 when there is no such day). In a CSV only what the map shows
+// counts: airports from the list and a time inside the day, the same as in the day summary.
 function savedFlights(date) {
   const json = path.join(DATA, `flights_${date}.json`), csv = path.join(DATA, `flights_${date}.csv`);
   if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, "utf8")).flights;
@@ -65,7 +66,7 @@ function buildIndex() {
   for (const f of fs.readdirSync(DATA)) {
     const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
     if (!m) continue;
-    // Dzień zapisany na oba sposoby (ponowny eksport starego dnia): wygrywa plik zbiorczy.
+    // A day saved in both formats (an old day exported again): the day summary wins.
     if (m[2] === "csv" && fs.existsSync(path.join(DATA, `flights_${m[1]}.json`))) continue;
     const rows = savedFlights(m[1]);
     let meta = {};
@@ -74,7 +75,7 @@ function buildIndex() {
     days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, note: meta.note, incomplete: meta.incomplete });
   }
   days.sort((a, b) => b.date.localeCompare(a.date));
-  // --keep=N: zostaw tylko N najnowszych dni (żeby repo i demo nie rosły bez końca).
+  // --keep=N: keep only the N newest days (so that the repo and the demo do not grow forever).
   const keep = Number(args.keep);
   if (keep > 0 && days.length > keep) {
     for (const d of days.splice(keep)) {
@@ -97,9 +98,8 @@ function pickSource(cfg) {
 async function main() {
   if (args["index-only"]) return buildIndex();
 
-  // Bez --date: najstarszy dzień, którego brakuje w data/ albo który zapisał się z brakami
-  // (dzień to ok. 3600 z 4000 dziennych kredytów OpenSky, więc jeden dzień na przebieg; zaległe
-  // dni dochodzą w kolejnych przebiegach).
+  // Without --date: the oldest day that is not in data/ or was saved with gaps (one day takes about
+  // 3,600 of the 4,000 daily OpenSky credits, so one day per run; missed days follow in later runs).
   let date = args.date;
   if (typeof date !== "string") {
     const have = new Set();
@@ -138,7 +138,7 @@ async function main() {
     } catch (e) {
       console.warn(`  ${job.label}: BŁĄD ${e.message}`);
       if (e.status === 400 || e.status === 401 || e.status === 403) {
-        // Problem z kluczem lub subskrypcją: kolejne zapytania też się nie udadzą.
+        // A problem with the key or the subscription: the next requests would fail too.
         throw new Error(`Źródło ${source.name} odrzuciło zapytanie (${e.message}). Sprawdź klucz/subskrypcję w api_key.txt.`);
       }
       return false;
@@ -151,8 +151,8 @@ async function main() {
     for (const job of source.jobs(ap, date)) {
       if (!(await runJob(job))) failed.push(job);
       left--;
-      // Źródło podaje stan kredytów dopiero w odpowiedzi. Za mało na cały dzień (np. drugi przebieg
-      // tego samego dnia): kończymy od razu, zamiast zapisywać dzień z samymi pierwszymi lotniskami.
+      // The source reports the credits only in its answer. Too few for the whole day (e.g. a second run
+      // on the same day): stop at once instead of saving a day with only the first airports.
       if (!checked && source.enoughFor?.(left) === false) {
         console.warn(`\nZa mało kredytów na cały dzień ${date}: nic nie zapisano, spróbuje następny przebieg.`);
         console.log(source.quota());
@@ -161,7 +161,7 @@ async function main() {
       checked = true;
       await sleep(pause);
     }
-    fs.writeFileSync(partial, toCsv(rows)); // punkt kontrolny po każdym lotnisku
+    fs.writeFileSync(partial, toCsv(rows)); // checkpoint after every airport
   }
 
   if (failed.length) {
@@ -174,17 +174,17 @@ async function main() {
   }
 
   if (!rows.length && failed.length) {
-    // Nic nie przyszło (np. źródło nie działa albo skończyły się kredyty): nie zapisujemy pustego dnia.
+    // Nothing arrived (e.g. the source is down or the credits ran out): do not save an empty day.
     throw new Error(`Żadne zapytanie się nie udało, dzień ${date} nie został zapisany.`);
   }
   const day = aggregate(rows, { date, tz: TZ });
   const out = path.join(DATA, `flights_${date}.json`);
-  // dzień zapisany wcześniej (z meta albo bez) to już jedna próba
+  // a day saved earlier (with or without a meta file) already counts as one attempt
   const prevMeta = readMeta(date);
   const prevFlights = savedFlights(date);
   const attempts = (prevMeta?.attempts ?? (prevFlights ? 1 : 0)) + 1;
   if (prevFlights > day.flights) {
-    // Ponowna próba dała mniej lotów niż poprzedni zapis: zostawiamy stary, liczymy tylko próbę.
+    // The new attempt brought fewer flights than the saved day: keep the old one, only count the attempt.
     fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ ...prevMeta, date, attempts }, null, 2));
     fs.rmSync(partial, { force: true });
     console.warn(`\nPonowna próba dała ${day.flights} lotów, poprzedni zapis ma ${prevFlights}: zostaje poprzedni (próba ${attempts}).`);
@@ -193,7 +193,7 @@ async function main() {
   }
   fs.writeFileSync(out, JSON.stringify(day));
   fs.rmSync(partial, { force: true });
-  fs.rmSync(path.join(DATA, `flights_${date}.csv`), { force: true }); // dawny zapis tego dnia
+  fs.rmSync(path.join(DATA, `flights_${date}.csv`), { force: true }); // the old file of this day
   const missing = failed.map((j) => j.label);
   fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing, attempts }, null, 2));
 
