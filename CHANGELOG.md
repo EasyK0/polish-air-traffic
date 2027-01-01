@@ -12,6 +12,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 - The scheduled export is paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest saved day is 2026-12-18.
 - The English README is now `README.md`, the Polish one is `README.pl.md`.
 - Both READMEs are rewritten: a plain introduction, technologies, how it works, installation, usage and tests. Corrected: the layout of the day files (airport, direction, hour, other airport), which day is fetched, what `start.bat export` does, Node.js 20 or newer, and that the export does not run daily at the moment. The OpenSky paper is credited.
+- New light and dark screenshots show the map of Europe.
 
 ## [1.4.1] - 2026-12-22
 
