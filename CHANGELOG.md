@@ -2,6 +2,11 @@
 
 All notable changes to Polish Air Traffic Map. Adding a new version at the top publishes a GitHub release for it. Daily data commits (`Data: YYYY-MM-DD`, earlier `Dane: YYYY-MM-DD`) are not listed.
 
+## [Unreleased]
+
+- The map legend and the airport tooltips say "movements", like the totals, because a flight between two airports of the list counts at both.
+- The export, `start.bat` and the daily workflow print their messages in English. The note about missing data on the page follows the chosen language.
+
 ## [1.4.2] - 2027-01-01
 
 - After a break the map is up to date again with the first export. Without `--date` the export now takes **yesterday** first and an older missing day only when yesterday is complete and the OpenSky credits are enough. Since 1.4.0 it took the oldest missing day; one day of flights uses 3,600 of the 4,000 daily credits, so after a two-week break the map would have stayed about two weeks behind. With a free account an old gap is therefore filled only on a day with credits left over. New tests simulate a two-week break.
@@ -9,11 +14,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 - The page shows "Data up to 18 December 2026" (the date of the newest day) below the day list when the newest saved day is more than 3 days old.
 - Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
 - The scheduled export is paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest saved day is 2026-12-18.
-- The English README is now `README.md`, the Polish one is `README.pl.md`.
-- Both READMEs are rewritten: a plain introduction, technologies, how it works, installation, usage and tests. Corrected: the layout of the day files (airport, direction, hour, other airport), which day is fetched, what `start.bat export` does, Node.js 20 or newer, and that the export does not run daily at the moment. The OpenSky paper is credited.
 - The 33 oldest days (2026-11-03 to 2026-12-07) are now day summaries like the newer ones, so the repository no longer holds single flights with call signs and aircraft addresses. The map shows the same numbers. The source below the map links to the credits.
-- New light and dark screenshots show the map of Europe.
-- Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are translated to English. The page keeps its Polish and English texts.
 
 ## [1.4.1] - 2026-12-22
 
