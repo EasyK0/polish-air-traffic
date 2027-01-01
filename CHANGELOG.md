@@ -2,17 +2,17 @@
 
 All notable changes to Polish Air Traffic Map. Adding a new version at the top publishes a GitHub release for it. Daily data commits (`Dane: YYYY-MM-DD`) are not listed.
 
-## [Unreleased]
+## [1.4.2] - 2027-01-01
 
-- Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
-- Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are in English. The page keeps its Polish and English texts, and the program does the same as before.
 - After a break the map is up to date again with the first export. Without `--date` the export now takes **yesterday** first and an older missing day only when yesterday is complete and the OpenSky credits are enough. Since 1.4.0 it took the oldest missing day; one day of flights uses 3,600 of the 4,000 daily credits, so after a two-week break the map would have stayed about two weeks behind. With a free account an old gap is therefore filled only on a day with credits left over. New tests simulate a two-week break.
 - The total for a day is called what it is: **movements (departures + arrivals)**, in Polish "operacje (odloty + przyloty)", next to the map and in the day list. Before, it was called "all flights", but a flight between two airports of the list is in the data twice, as a departure and as an arrival: of the 29,652 movements on 2026-12-18 about half are to or from another airport on the list. The numbers and the data files are the same as before. The day list uses short month names, so that the text fits.
-- The page shows "Data up to <date>" below the day list when the newest saved day is more than 3 days old.
+- The page shows "Data up to 18 December 2026" (the date of the newest day) below the day list when the newest saved day is more than 3 days old.
+- Changing the theme no longer swaps the background map for another part of the world (Asia instead of Europe). At half zoom levels, such as 4.5, Leaflet's `setUrl()` asked the tile server for zoom "4.5"; the layers are now added again, which rounds the zoom.
 - The scheduled export is paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest saved day is 2026-12-18.
 - The English README is now `README.md`, the Polish one is `README.pl.md`.
 - Both READMEs are rewritten: a plain introduction, technologies, how it works, installation, usage and tests. Corrected: the layout of the day files (airport, direction, hour, other airport), which day is fetched, what `start.bat export` does, Node.js 20 or newer, and that the export does not run daily at the moment. The OpenSky paper is credited.
 - New light and dark screenshots show the map of Europe.
+- Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are translated to English. The page keeps its Polish and English texts.
 
 ## [1.4.1] - 2026-12-22
 
