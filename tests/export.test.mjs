@@ -107,25 +107,34 @@ describe("index.html", () => {
     assert.equal(newestComplete([partial]).date, "2026-12-18");
   });
 
-  // The day list in both languages, with the day summary's number of departures + arrivals.
-  const dayList = (lang, days) => {
+  // Fills the day list in the given language; `now` is the clock for the "data up to" note below it.
+  const dayList = (lang, days, now = Date.UTC(2026, 11, 19, 12)) => {
     const els = {};
-    new Function("$", "state", `const LANG = "${lang}", esc = String;
+    new Function("$", "state", "Date", `const LANG = "${lang}", esc = String, TZ = "Europe/Warsaw";
+      ${cut("const localFmt", "\nconst inWindow")}
       ${cut("const fmt =", "\n")} ${cut("const I18N =", "\nlet LANG")} ${cut("const LOCALE", "\nconst depArrHtml")}
       ${cut("function plural", "\n\n")} ${cut("const dayName", "\n")} ${cut("function fillDaySelect", "\n\n")} fillDaySelect();`)(
-      (id) => (els[id] ??= {}), { days });
-    return els.daySelect.innerHTML.replace(/\s/g, " ");
+      (id) => (els[id] ??= {}), { days }, class extends Date { static now() { return now; } });
+    return { list: els.daySelect.innerHTML.replace(/\s/g, " "), note: els.dataUpTo?.textContent };
   };
 
   test("departures + arrivals are called movements, not flights", () => {
     // A flight between two airports of the list is in the data twice: as a departure and as an arrival.
     const days = [{ date: "2026-12-18", rows: 29652 }];
-    assert.match(dayList("en", days), /· 29,652 movements</);
-    assert.match(dayList("pl", days), /· 29 652 operacje</);
+    assert.match(dayList("en", days).list, /· 29,652 movements</);
+    assert.match(dayList("pl", days).list, /· 29 652 operacje</);
     const kpi = /id="kTotal">.*?data-i18n="(\w+)"/.exec(html);
     const I18N = new Function(`${cut("const I18N =", "\nlet LANG")} return I18N;`)();
     assert.equal(I18N.en[kpi[1]].replace(/\s/g, " "), "movements (departures + arrivals)");
     assert.equal(I18N.pl[kpi[1]].replace(/\s/g, " "), "operacje (odloty + przyloty)");
+  });
+
+  test("says how old the data is when the newest day is older than 3 days", () => {
+    const days = [{ date: "2026-12-18", rows: 1 }, { date: "2026-12-17", rows: 1 }];
+    const note = (lang, iso) => dayList(lang, days, Date.parse(iso)).note;
+    assert.equal(note("en", "2026-12-21T22:59:00Z"), ""); // 23:59 in Warsaw, 3 days later
+    assert.equal(note("en", "2026-12-21T23:00:00Z"), "Data up to 18 December 2026");
+    assert.equal(note("pl", "2027-01-01T12:00:00Z"), "Dane do 18 grudnia 2026");
   });
 
   test("a slow answer for a day no longer chosen is ignored", async () => {

@@ -8,6 +8,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 - Code comments, `.gitignore`, `api_key.template.txt` and the names in the export workflow are in English. The page keeps its Polish and English texts, and the program does the same as before.
 - After a break the map is up to date again with the first export. Without `--date` the export now takes **yesterday** first and an older missing day only when yesterday is complete and the OpenSky credits are enough. Since 1.4.0 it took the oldest missing day; one day of flights uses 3,600 of the 4,000 daily credits, so after a two-week break the map would have stayed about two weeks behind. With a free account an old gap is therefore filled only on a day with credits left over. New tests simulate a two-week break.
 - The total for a day is called what it is: **movements (departures + arrivals)**, in Polish "operacje (odloty + przyloty)", next to the map and in the day list. Before, it was called "all flights", but a flight between two airports of the list is in the data twice, as a departure and as an arrival: of the 29,652 movements on 2026-12-18 about half are to or from another airport on the list. The numbers and the data files are the same as before. The day list uses short month names, so that the text fits.
+- The page shows "Data up to <date>" below the day list when the newest saved day is more than 3 days old.
 
 ## [1.4.1] - 2026-12-22
 
