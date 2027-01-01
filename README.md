@@ -16,7 +16,7 @@ The data source, the [OpenSky Network](https://opensky-network.org), answers wit
 
 ## What you can do
 
-- See how busy each airport is: the colour is the average number of movements (departures plus arrivals) per hour, from green to red. A badge shows the airport code and the number, and its ring the split into departures and arrivals.
+- See how busy each airport is: the colour is the average number of movements (departures plus arrivals) per hour, from green to red. When zoomed in, a badge shows the airport code and the number. Its ring shows the split into departures and arrivals.
 - Choose the hours on the chart, pick a time of day or play the whole day, and filter by departures or arrivals.
 - Click an airport for its hourly chart and top destinations, or switch on the routes.
 - Choose a day, and all of Europe or one country.

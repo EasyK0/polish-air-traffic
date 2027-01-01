@@ -16,7 +16,7 @@ Mapa w przeglądarce, która pokazuje, jak duży ruch mają lotniska w Europie: 
 
 ## Co można zrobić
 
-- Zobaczyć, jak duży ruch ma każde lotnisko: kolor to średnia liczba operacji (odlotów i przylotów) na godzinę, od zielonego do czerwonego. Na plakietce jest kod lotniska i liczba operacji, a pierścień pokazuje podział na odloty i przyloty.
+- Zobaczyć, jak duży ruch ma każde lotnisko: kolor to średnia liczba operacji (odlotów i przylotów) na godzinę, od zielonego do czerwonego. Po przybliżeniu na plakietce jest kod lotniska i liczba operacji. Pierścień pokazuje podział na odloty i przyloty.
 - Zaznaczyć godziny na wykresie, wybrać porę dnia albo odtworzyć całą dobę, a także pokazać same odloty lub same przyloty.
 - Kliknąć lotnisko, żeby zobaczyć jego wykres godzinowy i najczęstsze kierunki, albo włączyć trasy.
 - Wybrać dzień oraz całą Europę albo jeden kraj.
