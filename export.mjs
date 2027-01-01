@@ -72,7 +72,7 @@ function buildIndex() {
     let meta = {};
     const metaFile = path.join(DATA, `flights_${m[1]}.meta.json`);
     if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
-    days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, note: meta.note, incomplete: meta.incomplete });
+    days.push({ date: m[1], file: f, rows, source: meta.source ?? "?", missing: meta.missing ?? [], countries: meta.countries, incomplete: meta.incomplete });
   }
   days.sort((a, b) => b.date.localeCompare(a.date));
   // --keep=N: keep only the N newest days (so that the repo and the demo do not grow forever).

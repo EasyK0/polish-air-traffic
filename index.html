@@ -75,7 +75,7 @@ body {
 #map { position: absolute; inset: 0; background: var(--surface-2); }
 
 /* ---------- header ---------- */
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; }
 .brand .logo {
   width: 36px; height: 36px; border-radius: 10px; flex: none;
   display: grid; place-items: center; background: var(--accent); color: #fff;
@@ -89,7 +89,6 @@ body {
 }
 .icon-btn:hover { background: var(--surface-2); }
 .lang-btn { font-size: 12px; font-weight: 700; letter-spacing: .03em; }
-.brand { gap: 8px; }
 
 /* ---------- form ---------- */
 .section-title {
@@ -116,7 +115,6 @@ button { font: inherit; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--text); }
 .chip:has(input:focus-visible) { outline: 2px solid var(--accent); }
-.chip svg { width: 14px; height: 14px; }
 
 /* ---------- KPI ---------- */
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -181,7 +179,6 @@ button { font: inherit; }
 #detail .dests { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 #detail .dests li { display: grid; grid-template-columns: 1fr 34px; gap: 6px; align-items: center; }
 #detail .dests .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
-#detail .dests .lbl b { color: var(--text); font-weight: 600; }
 #detail .dests .bar { height: 4px; background: var(--accent); border-radius: 2px; margin-top: 3px; opacity: .7; }
 #detail .dests .n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -193,12 +190,6 @@ button { font: inherit; }
 
 /* ---------- map ---------- */
 .leaflet-container { font-family: inherit; }
-.ap-label {
-  background: var(--surface) !important; color: var(--text) !important; border: none !important;
-  border-radius: 6px !important; padding: 1px 6px !important; font-weight: 600 !important; font-size: 11px !important;
-  box-shadow: var(--shadow) !important;
-}
-.ap-label::before { display: none !important; }
 .ap-icon { background: none; border: none; }
 .ap {
   border-radius: 50%; padding: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
@@ -223,8 +214,6 @@ button { font: inherit; }
 .leaflet-control-attribution a { color: var(--text-2) !important; }
 .map-legend { background: var(--surface); color: var(--text); padding: 10px 12px; border-radius: 10px; box-shadow: var(--shadow); font-size: 12px; }
 .map-legend h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: 6px; }
-.map-legend .ramp { display: flex; gap: 2px; }
-.map-legend .ramp i { width: 22px; height: 10px; border-radius: 3px; display: block; }
 .ring-legend { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--text-2); font-size: 11px; }
 .ring-demo { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--dep) 0 50%, var(--arr) 50% 100%); }
 .map-legend .heatbar { height: 10px; border-radius: 3px; width: 160px; }
@@ -453,7 +442,7 @@ const I18N = {
   pl: {
     title: "Mapa lotów", polishTime: "czas polski", country: "Kraj",
     allCountries: "Cała Europa",
-    noCivil: "brak lotów cywilnych", noData: "brak danych z tego dnia",
+    noData: "brak danych z tego dnia",
     airportForms: ["lotnisko", "lotniska", "lotnisk"], movementForms: ["operacja", "operacje", "operacji"],
     showAll: "Pokaż wszystkie ({n})", showTop: "Pokaż tylko największe",
     noteOnlyCountries: "Z tego dnia są dane tylko dla: {list}.", noteFewCountries: "Z tego dnia są dane tylko dla {n} krajów.",
@@ -483,7 +472,7 @@ const I18N = {
   en: {
     title: "Air Traffic Map", polishTime: "Polish time", country: "Country",
     allCountries: "All of Europe",
-    noCivil: "no civilian flights", noData: "no data for this day",
+    noData: "no data for this day",
     airportForms: ["airport", "airports", "airports"], movementForms: ["movement", "movements", "movements"],
     showAll: "Show all ({n})", showTop: "Show the busiest only",
     noteOnlyCountries: "This day has data only for: {list}.", noteFewCountries: "This day has data for {n} countries only.",
@@ -582,7 +571,7 @@ function fillCountrySelect() {
   const have = dayCountries();
   const opt = (code) => {
     const n = countryAirports(code).length;
-    const why = !n ? t("noCivil") : !have.includes(code) ? t("noData") : `${n} ${plural(n, I18N[LANG].airportForms)}`;
+    const why = !have.includes(code) ? t("noData") : `${n} ${plural(n, I18N[LANG].airportForms)}`;
     return `<option value="${esc(code)}"${n && have.includes(code) ? "" : " disabled"}>${esc(countryName(code))} · ${esc(why)}</option>`;
   };
   // Countries in alphabetical order of the current language.
@@ -949,7 +938,6 @@ function renderRoutes(list, dark) {
   const pairs = new Map();
   for (const f of list) if (f.other) { const k = `${f.ap}|${f.other}`; pairs.set(k, (pairs.get(k) || 0) + 1); }
   const color = state.dir === "arrival" ? css("--arr") : state.dir === "departure" ? css("--dep") : (dark ? "#9085e9" : "#6250d6");
-  let routes = 0;
   let sorted = [...pairs].sort((a, b) => a[1] - b[1]); // thick ones on top
   // With no airport selected only the busiest routes are drawn (a thousand arcs slow the map down and nothing can be seen).
   if (!state.selected && sorted.length > MAX_ROUTES) sorted = sorted.slice(-MAX_ROUTES);
@@ -957,7 +945,6 @@ function renderRoutes(list, dark) {
     const [ap, other] = k.split("|");
     const to = AIRPORTS[other] ? [AIRPORTS[other].lat, AIRPORTS[other].lon] : state.coords[other]?.slice(0, 2);
     if (!to) continue;
-    routes++;
     const dim = state.selected && state.selected !== ap;
     L.polyline(arc([AIRPORTS[ap].lat, AIRPORTS[ap].lon], to), {
       color, weight: 0.8 + Math.log2(n + 1) * 1.1, opacity: dim ? 0.06 : 0.22 + Math.min(n / 12, 0.5),
@@ -965,7 +952,6 @@ function renderRoutes(list, dark) {
     }).bindTooltip(`${esc(airportLabel(ap, true))} ⇄ ${esc(airportLabel(other))}: <b>${n}</b>`, { sticky: true })
       .on("click", () => selectAirport(ap)).addTo(routeLayer);
   }
-  state.routes = routes;
 }
 
 function renderKpis(list) {
@@ -1132,7 +1118,6 @@ function updateNotes() {
   }
   if (day.incomplete) notes.push(t("noteIncomplete"));
   if (day.missing?.length) notes.push(t("noteMissing", { list: day.missing.join(", ") }));
-  if (day.note && LANG === "pl") notes.push(day.note);
   $("note").textContent = notes.join(" ");
 }
 
