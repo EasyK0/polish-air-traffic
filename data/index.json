@@ -333,7 +333,7 @@
     },
     {
       "date": "2026-12-07",
-      "file": "flights_2026-12-07.csv",
+      "file": "flights_2026-12-07.json",
       "rows": 4516,
       "source": "opensky",
       "missing": [],
@@ -349,7 +349,7 @@
     },
     {
       "date": "2026-12-06",
-      "file": "flights_2026-12-06.csv",
+      "file": "flights_2026-12-06.json",
       "rows": 4407,
       "source": "opensky",
       "missing": [],
@@ -365,7 +365,7 @@
     },
     {
       "date": "2026-12-05",
-      "file": "flights_2026-12-05.csv",
+      "file": "flights_2026-12-05.json",
       "rows": 3775,
       "source": "opensky",
       "missing": [],
@@ -381,7 +381,7 @@
     },
     {
       "date": "2026-12-04",
-      "file": "flights_2026-12-04.csv",
+      "file": "flights_2026-12-04.json",
       "rows": 4663,
       "source": "opensky",
       "missing": [],
@@ -397,7 +397,7 @@
     },
     {
       "date": "2026-12-03",
-      "file": "flights_2026-12-03.csv",
+      "file": "flights_2026-12-03.json",
       "rows": 4367,
       "source": "opensky",
       "missing": [],
@@ -413,7 +413,7 @@
     },
     {
       "date": "2026-12-02",
-      "file": "flights_2026-12-02.csv",
+      "file": "flights_2026-12-02.json",
       "rows": 4140,
       "source": "opensky",
       "missing": [],
@@ -429,7 +429,7 @@
     },
     {
       "date": "2026-12-01",
-      "file": "flights_2026-12-01.csv",
+      "file": "flights_2026-12-01.json",
       "rows": 3965,
       "source": "opensky",
       "missing": [],
@@ -475,7 +475,7 @@
     },
     {
       "date": "2026-11-29",
-      "file": "flights_2026-11-29.csv",
+      "file": "flights_2026-11-29.json",
       "rows": 4481,
       "source": "opensky",
       "missing": [],
@@ -491,7 +491,7 @@
     },
     {
       "date": "2026-11-28",
-      "file": "flights_2026-11-28.csv",
+      "file": "flights_2026-11-28.json",
       "rows": 3911,
       "source": "opensky",
       "missing": [],
@@ -507,7 +507,7 @@
     },
     {
       "date": "2026-11-27",
-      "file": "flights_2026-11-27.csv",
+      "file": "flights_2026-11-27.json",
       "rows": 4877,
       "source": "opensky",
       "missing": [],
@@ -553,7 +553,7 @@
     },
     {
       "date": "2026-11-25",
-      "file": "flights_2026-11-25.csv",
+      "file": "flights_2026-11-25.json",
       "rows": 4134,
       "source": "opensky",
       "missing": [],
@@ -569,77 +569,77 @@
     },
     {
       "date": "2026-11-24",
-      "file": "flights_2026-11-24.csv",
+      "file": "flights_2026-11-24.json",
       "rows": 927,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-23",
-      "file": "flights_2026-11-23.csv",
+      "file": "flights_2026-11-23.json",
       "rows": 1219,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-22",
-      "file": "flights_2026-11-22.csv",
+      "file": "flights_2026-11-22.json",
       "rows": 1225,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-21",
-      "file": "flights_2026-11-21.csv",
+      "file": "flights_2026-11-21.json",
       "rows": 1056,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-20",
-      "file": "flights_2026-11-20.csv",
+      "file": "flights_2026-11-20.json",
       "rows": 1427,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-19",
-      "file": "flights_2026-11-19.csv",
+      "file": "flights_2026-11-19.json",
       "rows": 1320,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-18",
-      "file": "flights_2026-11-18.csv",
+      "file": "flights_2026-11-18.json",
       "rows": 992,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-17",
-      "file": "flights_2026-11-17.csv",
+      "file": "flights_2026-11-17.json",
       "rows": 1054,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-16",
-      "file": "flights_2026-11-16.csv",
+      "file": "flights_2026-11-16.json",
       "rows": 1393,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-15",
-      "file": "flights_2026-11-15.csv",
+      "file": "flights_2026-11-15.json",
       "rows": 1315,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-14",
-      "file": "flights_2026-11-14.csv",
+      "file": "flights_2026-11-14.json",
       "rows": 114,
       "source": "opensky",
       "missing": [],
@@ -647,7 +647,7 @@
     },
     {
       "date": "2026-11-13",
-      "file": "flights_2026-11-13.csv",
+      "file": "flights_2026-11-13.json",
       "rows": 102,
       "source": "opensky",
       "missing": [],
@@ -655,7 +655,7 @@
     },
     {
       "date": "2026-11-12",
-      "file": "flights_2026-11-12.csv",
+      "file": "flights_2026-11-12.json",
       "rows": 98,
       "source": "opensky",
       "missing": [],
@@ -663,7 +663,7 @@
     },
     {
       "date": "2026-11-11",
-      "file": "flights_2026-11-11.csv",
+      "file": "flights_2026-11-11.json",
       "rows": 52,
       "source": "opensky",
       "missing": [],
@@ -671,7 +671,7 @@
     },
     {
       "date": "2026-11-10",
-      "file": "flights_2026-11-10.csv",
+      "file": "flights_2026-11-10.json",
       "rows": 86,
       "source": "opensky",
       "missing": [],
@@ -679,49 +679,49 @@
     },
     {
       "date": "2026-11-09",
-      "file": "flights_2026-11-09.csv",
+      "file": "flights_2026-11-09.json",
       "rows": 1401,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-08",
-      "file": "flights_2026-11-08.csv",
+      "file": "flights_2026-11-08.json",
       "rows": 1263,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-07",
-      "file": "flights_2026-11-07.csv",
+      "file": "flights_2026-11-07.json",
       "rows": 1235,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-06",
-      "file": "flights_2026-11-06.csv",
+      "file": "flights_2026-11-06.json",
       "rows": 1443,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-05",
-      "file": "flights_2026-11-05.csv",
+      "file": "flights_2026-11-05.json",
       "rows": 1325,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-04",
-      "file": "flights_2026-11-04.csv",
+      "file": "flights_2026-11-04.json",
       "rows": 1155,
       "source": "opensky",
       "missing": []
     },
     {
       "date": "2026-11-03",
-      "file": "flights_2026-11-03.csv",
+      "file": "flights_2026-11-03.json",
       "rows": 1173,
       "source": "opensky",
       "missing": []

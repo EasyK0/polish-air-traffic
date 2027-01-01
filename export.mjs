@@ -2,7 +2,7 @@
 // data/airports_tracked.json) to the day summary data/flights_YYYY-MM-DD.json
 // (airport -> direction -> hour -> other airport -> number of flights) and refreshes data/index.json
 // (the list of days for the map).
-// Older days are saved as raw CSV (data/flights_YYYY-MM-DD.csv); the map reads both formats.
+// A day exported before 1.3.0 is a raw CSV (data/flights_YYYY-MM-DD.csv); the map still reads it.
 //
 // Usage:
 //   node export.mjs                          yesterday, or the newest older gap of the last 30 days when yesterday
