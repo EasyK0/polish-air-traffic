@@ -5,8 +5,8 @@
 // Older days are saved as raw CSV (data/flights_YYYY-MM-DD.csv); the map reads both formats.
 //
 // Usage:
-//   node export.mjs                          the oldest missing (or incomplete) day of the last 30,
-//                                            usually yesterday; picks the source itself; does nothing when no day is missing
+//   node export.mjs                          yesterday, or the newest older gap of the last 30 days when yesterday
+//                                            is complete; picks the source itself; does nothing when no day is missing
 //   node export.mjs --source=opensky         OpenSky Network (OAuth2)
 //   node export.mjs --source=aerodatabox     AeroDataBox through API.Market
 //   node export.mjs --date=2026-11-03 --airports=EPWA,EPKK
@@ -98,8 +98,9 @@ function pickSource(cfg) {
 async function main() {
   if (args["index-only"]) return buildIndex();
 
-  // Without --date: the oldest day that is not in data/ or was saved with gaps (one day takes about
-  // 3,600 of the 4,000 daily OpenSky credits, so one day per run; missed days follow in later runs).
+  // Without --date: the newest day that is not in data/ or was saved with gaps, so yesterday first.
+  // One day takes about 3,600 of the 4,000 daily OpenSky credits: an older gap is filled only when
+  // yesterday is complete and the credits are still there (checked after the first request below).
   let date = args.date;
   if (typeof date !== "string") {
     const have = new Set();

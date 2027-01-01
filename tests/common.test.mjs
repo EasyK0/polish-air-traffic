@@ -169,16 +169,35 @@ describe("fetchJson", () => {
 });
 
 describe("missingDays", () => {
-  test("oldest missing day first, across a month end", () => {
+  test("newest missing day first, across a month end", () => {
     const have = new Set(["2026-12-14", "2026-12-12", "2026-12-11", "2026-12-01"]);
-    assert.deepEqual(missingDays(have, "2026-12-14", 5), ["2026-12-10", "2026-12-13"]);
-    assert.deepEqual(missingDays(have, "2026-12-02", 3), ["2026-11-30", "2026-12-02"]);
+    assert.deepEqual(missingDays(have, "2026-12-14", 5), ["2026-12-13", "2026-12-10"]);
+    assert.deepEqual(missingDays(have, "2026-12-02", 3), ["2026-12-02", "2026-11-30"]);
   });
-  test("a skipped run is filled later: the old gap comes before the new yesterday", () => {
-    const have = new Set(["2026-12-03", "2026-12-05"]);
+  test("yesterday comes before an older gap, the gap comes when yesterday is there", () => {
+    const have = new Set(["2026-12-03"]);
+    assert.equal(missingDays(have, "2026-12-05", 3)[0], "2026-12-05");
+    have.add("2026-12-05");
     assert.equal(missingDays(have, "2026-12-05", 3)[0], "2026-12-04");
-    have.add("2026-12-04");
-    assert.equal(missingDays(have, "2026-12-06", 3)[0], "2026-12-06");
+  });
+
+  // The job was down for two weeks: saved up to 2026-12-18, back on 2027-01-02 with 14 days missing.
+  // Runs it for 30 days and returns the saved days; `perDay` = how many days of flights the credits allow.
+  const afterGap = (perDay, check) => {
+    const day = (n) => new Date(Date.UTC(2026, 11, 18 + n)).toISOString().slice(0, 10);
+    const have = new Set(Array.from({ length: 30 }, (_, i) => day(-i)));
+    for (let today = 15; today < 45; today++) {
+      const missing = missingDays(have, day(today - 1));
+      for (const d of missing.slice(0, perDay)) have.add(d);
+      check?.([...have].sort().at(-1), day(today - 1));
+    }
+    return have;
+  };
+  test("after a two-week gap the newest saved day is yesterday from the first run on", () => {
+    afterGap(1, (newest, yesterday) => assert.equal(newest, yesterday));
+  });
+  test("with credits for a second day the two-week gap is closed as well", () => {
+    assert.deepEqual(missingDays(afterGap(2), "2027-01-30", 45), []);
   });
   test("nothing missing", () => {
     assert.deepEqual(missingDays(new Set(["2026-12-14", "2026-12-13"]), "2026-12-14", 2), []);
