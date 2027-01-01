@@ -6,6 +6,7 @@ All notable changes to Polish Air Traffic Map. Adding a new version at the top p
 
 - The map legend and the airport tooltips say "movements", like the totals, because a flight between two airports of the list counts at both.
 - The export, `start.bat` and the daily workflow print their messages in English. The note about missing data on the page follows the chosen language.
+- The map and the export read only day summaries (`.json`). Support for the raw CSV days from before 1.3.0 is gone; since 1.4.2 no saved day uses that format.
 
 ## [1.4.2] - 2027-01-01
 

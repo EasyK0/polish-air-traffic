@@ -8,13 +8,11 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { toCsv } from "../lib/common.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DATE = "2026-11-24";
 const NOON = Date.UTC(2026, 10, 24, 11) / 1000;
-const flight = (airport, type = "departure", ts = NOON) =>
-  ({ type, airport, callsign: "X", icao24: "a", firstSeen: ts, lastSeen: ts, estDepartureAirport: airport, estArrivalAirport: "EGLL" });
+const savedDay = (flights) => ({ "airports_tracked.json": TRACKED, [`flights_${DATE}.json`]: JSON.stringify({ flights }) });
 
 // Runs export.mjs with `data` as its data folder; every OpenSky answer has `flights` flights and
 // says `credits` are left. `now` (ms) sets the clock that decides which day is yesterday.
@@ -42,25 +40,20 @@ function run(data, args, { flights = 1, credits = 4000, now } = {}) {
 const TRACKED = JSON.stringify({ PL: ["EPWA", "EPKK"] });
 
 describe("export.mjs", () => {
-  test("the list counts only the flights the map shows", () => {
-    const rows = [flight("EPWA"), flight("EPKK", "arrival"), flight("LKPR"), flight("EPWA", "departure", NOON - 86400)];
-    const { files } = run({ "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv(rows) }, ["--index-only"]);
+  test("the list takes the number of flights from the day summary", () => {
+    const { files } = run(savedDay(2), ["--index-only"]);
     assert.equal(JSON.parse(files["index.json"]).days[0].rows, 2);
   });
 
-  test("a new export with fewer flights does not replace a day saved as CSV", () => {
-    const csv = toCsv(Array.from({ length: 10 }, () => flight("EPWA")));
-    const { code, files } = run({ "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: csv }, [`--date=${DATE}`]);
+  test("a new export with fewer flights does not replace the saved day", () => {
+    const { code, files } = run(savedDay(10), [`--date=${DATE}`]);
     assert.equal(code, 2);
-    assert.equal(files[`flights_${DATE}.csv`], csv);
-    assert.equal(files[`flights_${DATE}.json`], undefined);
+    assert.equal(files[`flights_${DATE}.json`], '{"flights":10}');
   });
 
-  test("a new export with more flights replaces the CSV", () => {
-    const data = { "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv([flight("EPWA")]) };
-    const { code, files } = run(data, [`--date=${DATE}`]);
+  test("a new export with more flights replaces the saved day", () => {
+    const { code, files } = run(savedDay(1), [`--date=${DATE}`]);
     assert.equal(code, 0);
-    assert.equal(files[`flights_${DATE}.csv`], undefined);
     assert.equal(JSON.parse(files[`flights_${DATE}.json`]).flights, 4);
   });
 
@@ -90,8 +83,14 @@ describe("export.mjs", () => {
   });
 
   test("a day marked as incomplete says so in index.json", () => {
-    const data = { "airports_tracked.json": TRACKED, [`flights_${DATE}.csv`]: toCsv([flight("EPWA")]), [`flights_${DATE}.meta.json`]: '{"incomplete":true}' };
+    const data = { ...savedDay(1), [`flights_${DATE}.meta.json`]: '{"incomplete":true}' };
     assert.equal(JSON.parse(run(data, ["--index-only"]).files["index.json"]).days[0].incomplete, true);
+  });
+
+  test("a damaged meta file stops the list of days", () => {
+    const { code, files } = run({ ...savedDay(1), [`flights_${DATE}.meta.json`]: "{" }, ["--index-only"]);
+    assert.equal(code, 1);
+    assert.equal(files["index.json"], undefined);
   });
 });
 

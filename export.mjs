@@ -2,7 +2,6 @@
 // data/airports_tracked.json) to the day summary data/flights_YYYY-MM-DD.json
 // (airport -> direction -> hour -> other airport -> number of flights) and refreshes data/index.json
 // (the list of days for the map).
-// A day exported before 1.3.0 is a raw CSV (data/flights_YYYY-MM-DD.csv); the map still reads it.
 //
 // Usage:
 //   node export.mjs                          yesterday, or the newest older gap of the last 30 days when yesterday
@@ -18,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, yesterday, missingDays, needsRetry, sleep, toCsv } from "./lib/common.mjs";
-import { trackedList, countriesOf, parseCsv } from "./lib/airports.mjs";
+import { trackedList, countriesOf } from "./lib/airports.mjs";
 import { aggregate } from "./lib/aggregate.mjs";
 import { createOpenSky } from "./sources/opensky.mjs";
 import { createAeroDataBox } from "./sources/aerodatabox.mjs";
@@ -35,16 +34,10 @@ function loadTracked() {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { PL: POLAND };
 }
 
-// How many flights a saved day has (0 when there is no such day). In a CSV only what the map shows
-// counts: airports from the list and a time inside the day, the same as in the day summary.
+// How many flights a saved day has (0 when there is no such day).
 function savedFlights(date) {
-  const json = path.join(DATA, `flights_${date}.json`), csv = path.join(DATA, `flights_${date}.csv`);
-  if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, "utf8")).flights;
-  if (!fs.existsSync(csv)) return 0;
-  const [head, ...rows] = parseCsv(fs.readFileSync(csv, "utf8"));
-  const tracked = new Set(trackedList(loadTracked()));
-  const flights = rows.map((r) => Object.fromEntries(head.map((k, i) => [k, r[i]])));
-  return aggregate(flights.filter((f) => tracked.has(f.airport)), { date, tz: TZ }).flights;
+  const file = path.join(DATA, `flights_${date}.json`);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).flights : 0;
 }
 
 function readMeta(date) {
@@ -64,10 +57,8 @@ function buildIndex() {
   fs.mkdirSync(DATA, { recursive: true });
   const days = [];
   for (const f of fs.readdirSync(DATA)) {
-    const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
+    const m = /^flights_(\d{4}-\d{2}-\d{2})\.json$/.exec(f);
     if (!m) continue;
-    // A day saved in both formats (an old day exported again): the day summary wins.
-    if (m[2] === "csv" && fs.existsSync(path.join(DATA, `flights_${m[1]}.json`))) continue;
     const rows = savedFlights(m[1]);
     let meta = {};
     const metaFile = path.join(DATA, `flights_${m[1]}.meta.json`);
@@ -79,7 +70,7 @@ function buildIndex() {
   const keep = Number(args.keep);
   if (keep > 0 && days.length > keep) {
     for (const d of days.splice(keep)) {
-      for (const f of [`flights_${d.date}.csv`, `flights_${d.date}.json`, `flights_${d.date}.meta.json`]) fs.rmSync(path.join(DATA, f), { force: true });
+      for (const f of [`flights_${d.date}.json`, `flights_${d.date}.meta.json`]) fs.rmSync(path.join(DATA, f), { force: true });
       console.log(`Removed the old day ${d.date} (--keep=${keep})`);
     }
   }
@@ -105,7 +96,7 @@ async function main() {
   if (typeof date !== "string") {
     const have = new Set();
     if (fs.existsSync(DATA)) for (const f of fs.readdirSync(DATA)) {
-      const m = /^flights_(\d{4}-\d{2}-\d{2})\.(csv|json)$/.exec(f);
+      const m = /^flights_(\d{4}-\d{2}-\d{2})\.json$/.exec(f);
       if (m && !needsRetry(readMeta(m[1]))) have.add(m[1]);
     }
     date = missingDays(have, yesterday(TZ))[0];
@@ -194,7 +185,6 @@ async function main() {
   }
   fs.writeFileSync(out, JSON.stringify(day));
   fs.rmSync(partial, { force: true });
-  fs.rmSync(path.join(DATA, `flights_${date}.csv`), { force: true }); // the old file of this day
   const missing = failed.map((j) => j.label);
   fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing, attempts }, null, 2));
 

@@ -462,7 +462,6 @@ const I18N = {
     noteOutside: "{n} lotów ma czas spoza tego dnia i zostało pominiętych.",
     noteMissing: "Brak części danych: {list}.",
     noteIncomplete: "Dane z tego dnia są niepełne: źródło oddało tylko małą część lotów.",
-    errColumn: "Brak kolumny {k} w {file}",
     errNoDays: "Brak zapisanych dni w data/index.json. Uruchom eksport: start.bat export",
     errFile: "Otwórz stronę przez serwer (start.bat), a nie bezpośrednio z pliku.",
     errLeaflet: "Nie udało się wczytać biblioteki mapy (Leaflet). Sprawdź internet i odśwież.",
@@ -492,7 +491,6 @@ const I18N = {
     noteOutside: "{n} flights have a time outside this day and were skipped.",
     noteMissing: "Some data is missing: {list}.",
     noteIncomplete: "The data for this day is incomplete: the source returned only a small part of the flights.",
-    errColumn: "Missing column {k} in {file}",
     errNoDays: "No saved days in data/index.json. Run the export: start.bat export",
     errFile: "Open the page through a server (start.bat), not directly from the file.",
     errLeaflet: "Could not load the map library (Leaflet). Check your connection and reload.",
@@ -536,7 +534,7 @@ function fillDaySelect() {
   sel.innerHTML = state.days.map((d) => `<option value="${esc(d.date)}">${esc(dayName(d.date))} · ${fmt(Number(d.rows) || 0)} ${plural(Number(d.rows) || 0, I18N[LANG].movementForms)}</option>`).join("");
   if (cur && state.days.some((d) => d.date === cur)) sel.value = cur;
   // A note when the newest day is more than 3 days old (the export is paused or fails).
-  const newest = Date.parse(state.days[0].date), today = Date.parse(localParts(Date.now() / 1000).date);
+  const newest = Date.parse(state.days[0].date), today = Date.parse(localFmt.format(Date.now()));
   const date = new Intl.DateTimeFormat(LOCALE(), { dateStyle: "long", timeZone: "UTC" }).format(newest);
   $("dataUpTo").textContent = today - newest > 3 * 86400000 ? t("dataUpTo", { date }) : "";
 }
@@ -621,25 +619,7 @@ function setLang(l) {
   render();
 }
 
-function parseCSV(text) {
-  const rows = []; let row = [], field = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
-    else if (c === '"') q = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
-    else if (c !== "\r") field += c;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  return rows;
-}
-
-const localFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
-function localParts(ts) {
-  const p = Object.fromEntries(localFmt.formatToParts(new Date(ts * 1000)).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
-}
+const localFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }); // YYYY-MM-DD
 const inWindow = (h) => state.from <= state.to ? h >= state.from && h <= state.to : h >= state.from || h <= state.to;
 
 // One scale for the heatmap and the badges: flights per hour -> t (0..1) on a logarithmic scale,
@@ -711,8 +691,8 @@ async function fetchJSON(url) {
   return res.json();
 }
 
-// Day summary (newer exports): airport -> d/a -> hour -> other airport -> number.
-// It is expanded to the same list of flights a CSV gives, so the rest of the page sees no difference.
+// Day summary: airport -> d/a -> hour -> other airport -> number.
+// It is expanded to a list of flights for the rest of the page.
 function flightsFromSummary(json) {
   const flights = [];
   for (const [ap, dirs] of Object.entries(json.airports || {})) {
@@ -734,30 +714,8 @@ async function loadDay(day) {
   if (state.cache.has(day.date)) return state.cache.get(day.date);
   const res = await fetch(`${DATA_DIR}${day.file}?v=${Date.now()}`);
   if (!res.ok) throw new Error(`${day.file}: HTTP ${res.status}`);
-  if (day.file.endsWith(".json")) {
-    const json = await res.json();
-    const data = { flights: flightsFromSummary(json), outside: Number(json.outside) || 0 };
-    state.cache.set(day.date, data);
-    return data;
-  }
-  const rows = parseCSV((await res.text()).trim());
-  const idx = Object.fromEntries(rows[0].map((h, i) => [h.trim(), i]));
-  for (const k of ["type", "airport", "firstSeen", "lastSeen"]) if (idx[k] === undefined) throw new Error(t("errColumn", { k, file: day.file }));
-  const flights = []; let outside = 0;
-  for (let r = 1; r < rows.length; r++) {
-    const row = rows[r];
-    const type = row[idx.type], ap = row[idx.airport];
-    if (!AIRPORTS[ap] || (type !== "arrival" && type !== "departure")) continue;
-    const ts = Number(type === "arrival" ? row[idx.lastSeen] : row[idx.firstSeen]);
-    if (!ts) continue;
-    const { date, hour } = localParts(ts);
-    if (date !== day.date) { outside++; continue; } // a time outside the day (e.g. a mistake of the old export)
-    const other = type === "arrival" ? row[idx.estDepartureAirport] : row[idx.estArrivalAirport];
-    let o = (other || "").trim().toUpperCase();
-    if (o === ap) o = ""; // take-off and landing at the same airport (e.g. a training flight): no route
-    flights.push({ type, ap, hour, other: o });
-  }
-  const data = { flights, outside };
+  const json = await res.json();
+  const data = { flights: flightsFromSummary(json), outside: Number(json.outside) || 0 };
   state.cache.set(day.date, data);
   return data;
 }
