@@ -45,27 +45,27 @@ jobs:
           INPUT_DATE: ${{ github.event.inputs.date }}
         run: |
           if [ -z "$OPENSKY_CLIENT_ID" ] || [ -z "$OPENSKY_CLIENT_SECRET" ]; then
-            echo "::error::Brak sekretów OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET"; exit 1
+            echo "::error::The secrets OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET are missing"; exit 1
           fi
           ARGS="--source=opensky --keep=60"
           if [ -n "$INPUT_DATE" ]; then
             # only the date format, nothing else gets into the command
-            echo "$INPUT_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Zła data"; exit 1; }
+            echo "$INPUT_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Wrong date"; exit 1; }
             ARGS="$ARGS --date=$INPUT_DATE"
           fi
           # code 2 = the day was saved, but some data is missing: commit it anyway
           set +e; node export.mjs $ARGS; code=$?; set -e
-          if [ "$code" = "2" ]; then echo "::warning::Eksport niepełny, szczegóły w logu"; elif [ "$code" != "0" ]; then exit $code; fi
+          if [ "$code" = "2" ]; then echo "::warning::Incomplete export, details in the log"; elif [ "$code" != "0" ]; then exit $code; fi
 
       - name: Commit the new data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
-          if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           # only the meta file changed (the new attempt brought nothing): grep finds nothing
           day=$(git diff --cached --name-only --diff-filter=AM | grep -oE 'flights_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json' | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
-          git commit -m "Dane: ${day:-$(jq -r '.days[0].date' data/index.json)}"
+          git commit -m "Data: ${day:-$(jq -r '.days[0].date' data/index.json)}"
           # main may have changed during the export: pull the changes so that the push is not rejected
           git pull --rebase
           git push

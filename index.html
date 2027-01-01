@@ -697,7 +697,7 @@ function seqColor(total) {
 function airportLabel(icao, short = false) {
   if (AIRPORTS[icao]) return short ? AIRPORTS[icao].iata : `${AIRPORTS[icao].name} (${AIRPORTS[icao].iata})`;
   const c = state.coords[icao];
-  if (!c) return icao || "nieznane";
+  if (!c) return icao;
   const city = c[4] || c[3];
   return `${city} (${c[2] || icao})`;
 }
@@ -1117,7 +1117,8 @@ function updateNotes() {
     notes.push(have.length <= 8 ? t("noteOnlyCountries", { list: have.map(countryName).join(", ") }) : t("noteFewCountries", { n: have.length }));
   }
   if (day.incomplete) notes.push(t("noteIncomplete"));
-  if (day.missing?.length) notes.push(t("noteMissing", { list: day.missing.join(", ") }));
+  // The export saves the gaps as "EPWA departures" or "EPWA arrivals".
+  if (day.missing?.length) notes.push(t("noteMissing", { list: day.missing.map((m) => m.replace(/departures|arrivals/, (w) => t(w))).join(", ") }));
   $("note").textContent = notes.join(" ");
 }
 

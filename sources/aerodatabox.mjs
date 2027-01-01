@@ -26,7 +26,7 @@ const icaoOf = (mv) => mv?.airport?.icao || "";
 
 export function createAeroDataBox(cfg, { tz = "Europe/Warsaw" } = {}) {
   const key = cfg.API_MARKET_KEY;
-  if (!key) throw new Error("Brak API_MARKET_KEY w api_key.txt");
+  if (!key) throw new Error("No API_MARKET_KEY in api_key.txt");
   const base = `${cfg.GATEWAY_BASE || "https://prod.api.market/api/v1"}/${STORE}/${PRODUCT}`;
 
   function url(ap, from, to) {

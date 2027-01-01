@@ -67,7 +67,7 @@ describe("export.mjs", () => {
   test("too few credits for the whole day: stops after one request and saves nothing", () => {
     const { code, out, files } = run({ "airports_tracked.json": TRACKED }, [`--date=${DATE}`], { credits: 60 });
     assert.equal(code, 0);
-    assert.match(out, /kredyt/);
+    assert.match(out, /Too few credits/);
     assert.deepEqual(Object.keys(files), ["airports_tracked.json"]);
   });
 
@@ -102,7 +102,7 @@ describe("index.html", () => {
   test("opens on the newest complete day, or the newest when none is complete", () => {
     const newestComplete = new Function(`${cut("const newestComplete", "\n\n")}; return newestComplete;`)();
     const day = (date, more) => ({ date, missing: [], ...more });
-    const partial = day("2026-12-18", { missing: ["EPWA odloty"] });
+    const partial = day("2026-12-18", { missing: ["EPWA departures"] });
     assert.equal(newestComplete([partial, day("2026-12-17", { incomplete: true }), day("2026-12-16")]).date, "2026-12-16");
     assert.equal(newestComplete([partial]).date, "2026-12-18");
   });

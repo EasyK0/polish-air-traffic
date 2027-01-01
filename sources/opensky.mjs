@@ -10,7 +10,7 @@ const CREDITS = 30; // one request for an airport: the Polish day touches two UT
 
 export function createOpenSky(cfg, { tz }) {
   const id = cfg.OPENSKY_CLIENT_ID, secret = cfg.OPENSKY_CLIENT_SECRET;
-  if (!id || !secret) throw new Error("Brak OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET w api_key.txt");
+  if (!id || !secret) throw new Error("No OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET in api_key.txt");
 
   let token = null, tokenExp = 0;
   async function getToken(force = false) {
@@ -53,13 +53,13 @@ export function createOpenSky(cfg, { tz }) {
   return {
     name: "opensky",
     enoughFor: (n) => remaining === null || remaining >= n * CREDITS,
-    quota: () => `OpenSky: ${requests} zapytań` + (remaining === null ? "" : `, zostało ${remaining} kredytów na dziś`),
+    quota: () => `OpenSky: ${requests} requests` + (remaining === null ? "" : `, ${remaining} credits left for today`),
     jobs(ap, date) {
       const { begin, end } = dayBoundsUnix(date, tz);
       const params = { airport: ap, begin: String(begin), end: String(end) };
       return [
         {
-          label: `${ap} odloty`,
+          label: `${ap} departures`,
           run: async () => (await get("/flights/departure", params)).map((f) => ({
             type: "departure", airport: ap, callsign: clean(f.callsign), icao24: clean(f.icao24).toUpperCase(),
             firstSeen: f.firstSeen ?? "", lastSeen: f.lastSeen ?? "",
@@ -67,7 +67,7 @@ export function createOpenSky(cfg, { tz }) {
           })),
         },
         {
-          label: `${ap} przyloty`,
+          label: `${ap} arrivals`,
           run: async () => (await get("/flights/arrival", params)).map((f) => ({
             type: "arrival", airport: ap, callsign: clean(f.callsign), icao24: clean(f.icao24).toUpperCase(),
             firstSeen: f.firstSeen ?? "", lastSeen: f.lastSeen ?? "",

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Polish Air Traffic Map. Adding a new version at the top publishes a GitHub release for it. Daily data commits (`Dane: YYYY-MM-DD`) are not listed.
+All notable changes to Polish Air Traffic Map. Adding a new version at the top publishes a GitHub release for it. Daily data commits (`Data: YYYY-MM-DD`, earlier `Dane: YYYY-MM-DD`) are not listed.
 
 ## [1.4.2] - 2027-01-01
 

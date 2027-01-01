@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { readAirports, buildCoords, buildTracked, trackedList } from "../lib/airports.mjs";
 
 const src = process.argv[2];
-if (!src) { console.error("Podaj ścieżkę do airports.csv"); process.exit(1); }
+if (!src) { console.error("Give the path to airports.csv"); process.exit(1); }
 
 const airports = readAirports(fs.readFileSync(src, "utf8"));
 const data = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
@@ -20,11 +20,11 @@ const data = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data
 const coords = buildCoords(airports);
 const coordsFile = path.join(data, "airports_coords.json");
 fs.writeFileSync(coordsFile, JSON.stringify(coords));
-console.log(`Zapisano ${Object.keys(coords).length} lotnisk do ${coordsFile} (${Math.round(fs.statSync(coordsFile).size / 1024)} KB)`);
+console.log(`Saved ${Object.keys(coords).length} airports to ${coordsFile} (${Math.round(fs.statSync(coordsFile).size / 1024)} KB)`);
 
 const tracked = buildTracked(airports);
 const trackedFile = path.join(data, "airports_tracked.json");
 // one country per line: a readable diff when the list changes
 fs.writeFileSync(trackedFile, `{\n${Object.entries(tracked).map(([code, list]) => `  ${JSON.stringify(code)}: ${JSON.stringify(list)}`).join(",\n")}\n}\n`);
-console.log(`Zapisano ${trackedList(tracked).length} śledzonych lotnisk do ${trackedFile}`);
+console.log(`Saved ${trackedList(tracked).length} tracked airports to ${trackedFile}`);
 console.log(`  ${Object.entries(tracked).map(([code, list]) => `${code} ${list.length}`).join(", ")}`);

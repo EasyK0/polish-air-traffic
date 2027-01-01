@@ -80,19 +80,19 @@ function buildIndex() {
   if (keep > 0 && days.length > keep) {
     for (const d of days.splice(keep)) {
       for (const f of [`flights_${d.date}.csv`, `flights_${d.date}.json`, `flights_${d.date}.meta.json`]) fs.rmSync(path.join(DATA, f), { force: true });
-      console.log(`Usunięto stary dzień ${d.date} (--keep=${keep})`);
+      console.log(`Removed the old day ${d.date} (--keep=${keep})`);
     }
   }
   fs.writeFileSync(path.join(DATA, "index.json"), JSON.stringify({ generated: new Date().toISOString(), days }, null, 2));
-  console.log(`index.json: ${days.length} dni (${days.map((d) => d.date).join(", ") || "brak"})`);
+  console.log(`index.json: ${days.length} days (${days.map((d) => d.date).join(", ") || "none"})`);
 }
 
 function pickSource(cfg) {
   const want = args.source;
   if (want === "opensky" || (!want && cfg.OPENSKY_CLIENT_ID)) return createOpenSky(cfg, { tz: TZ });
   if (want === "aerodatabox" || (!want && cfg.API_MARKET_KEY)) return createAeroDataBox(cfg, { tz: TZ });
-  if (want) throw new Error(`Nieznane źródło: ${want} (opensky | aerodatabox)`);
-  throw new Error("Brak kluczy API. Skopiuj api_key.template.txt jako api_key.txt i uzupełnij.");
+  if (want) throw new Error(`Unknown source: ${want} (opensky | aerodatabox)`);
+  throw new Error("No API keys. Copy api_key.template.txt to api_key.txt and fill it in.");
 }
 
 async function main() {
@@ -110,19 +110,19 @@ async function main() {
     }
     date = missingDays(have, yesterday(TZ))[0];
     if (!date) {
-      console.log("Wszystkie dni z ostatnich 30 są już pobrane, nic do zrobienia.");
+      console.log("All of the last 30 days are already saved, nothing to do.");
       return;
     }
   }
   const cfg = loadConfig(path.join(ROOT, "api_key.txt"));
   const source = pickSource(cfg);
   const tracked = loadTracked();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Zła data: ${date}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Wrong date: ${date}`);
   const airports = typeof args.airports === "string" ? args.airports.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean) : trackedList(tracked);
   const pause = Number(args.sleep ?? 500);
 
-  console.log(`Eksport ${date} (${TZ}), źródło: ${source.name}`);
-  console.log(`Lotniska (${airports.length}): ${airports.join(", ")}\n`);
+  console.log(`Export ${date} (${TZ}), source: ${source.name}`);
+  console.log(`Airports (${airports.length}): ${airports.join(", ")}\n`);
 
   fs.mkdirSync(DATA, { recursive: true });
   const partial = path.join(DATA, `flights_${date}.partial.csv`);
@@ -137,10 +137,10 @@ async function main() {
       console.log(`  ${job.label}: ${r.length}`);
       return true;
     } catch (e) {
-      console.warn(`  ${job.label}: BŁĄD ${e.message}`);
+      console.warn(`  ${job.label}: ERROR ${e.message}`);
       if (e.status === 400 || e.status === 401 || e.status === 403) {
         // A problem with the key or the subscription: the next requests would fail too.
-        throw new Error(`Źródło ${source.name} odrzuciło zapytanie (${e.message}). Sprawdź klucz/subskrypcję w api_key.txt.`);
+        throw new Error(`The source ${source.name} refused the request (${e.message}). Check the key or subscription in api_key.txt.`);
       }
       return false;
     }
@@ -155,7 +155,7 @@ async function main() {
       // The source reports the credits only in its answer. Too few for the whole day (e.g. a second run
       // on the same day): stop at once instead of saving a day with only the first airports.
       if (!checked && source.enoughFor?.(left) === false) {
-        console.warn(`\nZa mało kredytów na cały dzień ${date}: nic nie zapisano, spróbuje następny przebieg.`);
+        console.warn(`\nToo few credits for the whole day ${date}: nothing was saved, the next run will try again.`);
         console.log(source.quota());
         return;
       }
@@ -166,7 +166,7 @@ async function main() {
   }
 
   if (failed.length) {
-    console.log(`\nPonawiam ${failed.length} nieudanych zapytań...`);
+    console.log(`\nRepeating ${failed.length} failed requests...`);
     await sleep(5000);
     for (let i = failed.length - 1; i >= 0; i--) {
       if (await runJob(failed[i])) failed.splice(i, 1);
@@ -176,7 +176,7 @@ async function main() {
 
   if (!rows.length && failed.length) {
     // Nothing arrived (e.g. the source is down or the credits ran out): do not save an empty day.
-    throw new Error(`Żadne zapytanie się nie udało, dzień ${date} nie został zapisany.`);
+    throw new Error(`Every request failed, the day ${date} was not saved.`);
   }
   const day = aggregate(rows, { date, tz: TZ });
   const out = path.join(DATA, `flights_${date}.json`);
@@ -188,7 +188,7 @@ async function main() {
     // The new attempt brought fewer flights than the saved day: keep the old one, only count the attempt.
     fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ ...prevMeta, date, attempts }, null, 2));
     fs.rmSync(partial, { force: true });
-    console.warn(`\nPonowna próba dała ${day.flights} lotów, poprzedni zapis ma ${prevFlights}: zostaje poprzedni (próba ${attempts}).`);
+    console.warn(`\nThe new attempt brought ${day.flights} flights, the saved day has ${prevFlights}: the saved one stays (attempt ${attempts}).`);
     process.exitCode = 2;
     return;
   }
@@ -198,9 +198,9 @@ async function main() {
   const missing = failed.map((j) => j.label);
   fs.writeFileSync(path.join(DATA, `flights_${date}.meta.json`), JSON.stringify({ date, source: source.name, exported: new Date().toISOString(), countries: countriesOf(airports, tracked), missing, attempts }, null, 2));
 
-  console.log(`\nZapisano ${path.relative(ROOT, out)} (${day.flights} lotów na ${Object.keys(day.airports).length} lotniskach, ${Math.round(fs.statSync(out).size / 1024)} KB)`);
-  if (day.outside) console.log(`Pominięto ${day.outside} lotów z czasem spoza dnia.`);
-  if (missing.length) console.warn(`UWAGA, brakuje danych: ${missing.join("; ")}`);
+  console.log(`\nSaved ${path.relative(ROOT, out)} (${day.flights} flights at ${Object.keys(day.airports).length} airports, ${Math.round(fs.statSync(out).size / 1024)} KB)`);
+  if (day.outside) console.log(`Skipped ${day.outside} flights with a time outside the day.`);
+  if (missing.length) console.warn(`WARNING, missing data: ${missing.join("; ")}`);
   const quota = source.quota?.();
   if (quota) console.log(quota);
   buildIndex();
