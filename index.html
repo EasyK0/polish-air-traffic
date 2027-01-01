@@ -456,7 +456,7 @@ const I18N = {
     layers: "Warstwy", heatmap: "Heatmapa", airports: "Lotniska", routes: "Trasy",
     closeDetail: "Zamknij szczegóły lotniska", inSelectedHours: "w wybranych godzinach",
     data: "Dane", basemap: "podkład", mapAria: "Mapa lotnisk",
-    flightsWord: "lotów", legendTitle: "Loty na godzinę (średnio)", ring: "pierścień",
+    legendTitle: "Operacje na godzinę (średnio)", ring: "pierścień",
     detailSub: "{dep} odlotów · {arr} przylotów w wybranych godzinach",
     noFlights: "Brak lotów w wybranych godzinach.",
     noteOutside: "{n} lotów ma czas spoza tego dnia i zostało pominiętych.",
@@ -486,7 +486,7 @@ const I18N = {
     layers: "Layers", heatmap: "Heatmap", airports: "Airports", routes: "Routes",
     closeDetail: "Close airport details", inSelectedHours: "in selected hours",
     data: "Data", basemap: "basemap", mapAria: "Airport map",
-    flightsWord: "flights", legendTitle: "Flights per hour (average)", ring: "ring",
+    legendTitle: "Movements per hour (average)", ring: "ring",
     detailSub: "{dep} departures · {arr} arrivals in selected hours",
     noFlights: "No flights in the selected hours.",
     noteOutside: "{n} flights have a time outside this day and were skipped.",
@@ -892,11 +892,12 @@ function renderMap(list, counts) {
   for (const [icao, c] of entries) {
     const a = AIRPORTS[icao];
     const sel = icao === state.selected;
+    const title = `${a.name}: ${c.total} ${plural(c.total, I18N[LANG].movementForms)}`;
     if (topSet && !topSet.has(icao) && !sel) {
       if (!c.total) continue;
       const dot = L.marker([a.lat, a.lon], {
         icon: L.divIcon({ html: `<div class="ap-dot" style="background:${seqColor(c.total)}"></div>`, className: "ap-icon", iconSize: [10, 10], iconAnchor: [5, 5] }),
-        zIndexOffset: -100000, title: `${a.name}: ${c.total} ${t("flightsWord")}`, keyboard: false,
+        zIndexOffset: -100000, title, keyboard: false,
       });
       dot.bindTooltip(`<b>${esc(a.name)} (${a.iata})</b><br>${depArrHtml(c.departure, c.arrival)}`, { direction: "top", offset: [0, -5] });
       dot.on("click", () => selectAirport(icao));
@@ -920,7 +921,7 @@ function renderMap(list, counts) {
     const m = L.marker([a.lat, a.lon], {
       icon: L.divIcon({ html, className: "ap-icon", iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
       zIndexOffset: sel ? 10000 : -c.total, // smaller ones on top, so that they do not disappear under WAW
-      title: `${a.name}: ${c.total} ${t("flightsWord")}`, keyboard: true, riseOnHover: true,
+      title, keyboard: true, riseOnHover: true,
     });
     m.bindTooltip(
       `<b>${esc(a.name)} (${a.iata})</b><br>${depArrHtml(c.departure, c.arrival)}`,
