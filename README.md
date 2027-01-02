@@ -12,7 +12,7 @@ The data source, the [OpenSky Network](https://opensky-network.org), answers wit
 
 ![The map of Europe in the light theme, 18 December 2026](docs/screenshot.png)
 
-> The scheduled export is paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest day on the map is 18 December 2026.
+> The map cannot grow on the free OpenSky API. One day of these 60 airports takes 3,600 of the 4,000 credits a free account gets per day, so there is no room for more airports. The scheduled export is also paused until the OpenSky terms of use for automated use and for publishing the data are cleared. The newest day on the map is 18 December 2026.
 
 ## What you can do
 

@@ -12,7 +12,7 @@ Mapa w przeglądarce, która pokazuje, jak duży ruch mają lotniska w Europie: 
 
 ![Mapa Europy, jasny motyw, 18 grudnia 2026 (wersja angielska)](docs/screenshot.png)
 
-> Automatyczny eksport jest wstrzymany do czasu wyjaśnienia warunków OpenSky dotyczących automatycznego użycia i publikowania danych. Najnowszy dzień na mapie to 18 grudnia 2026.
+> Na darmowym API OpenSky mapy nie da się rozbudować. Jeden dzień dla tych 60 lotnisk zużywa 3600 z 4000 kredytów, które darmowe konto dostaje na dobę, więc na kolejne lotniska nie ma miejsca. Automatyczny eksport jest też wstrzymany do czasu wyjaśnienia warunków OpenSky dotyczących automatycznego użycia i publikowania danych. Najnowszy dzień na mapie to 18 grudnia 2026.
 
 ## Co można zrobić
 
